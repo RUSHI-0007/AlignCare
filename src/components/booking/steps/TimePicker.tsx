@@ -75,7 +75,7 @@ export default function TimePicker() {
                             modifiersClassNames={{
                                 selected: 'bg-clinic-blue-600 text-white font-bold',
                                 today: 'text-clinic-blue-600 font-bold',
-                                disabled: 'text-slate-300 cursor-not-allowed hidden',
+                                disabled: 'text-slate-300 cursor-not-allowed opacity-50',
                             }}
                         />
                     </div>

@@ -20,10 +20,13 @@ export const BOOKING_LEAD_TIME_MINUTES = 120; // 2-hour minimum buffer for publi
  * Returns today's date string in YYYY-MM-DD format, normalized to IST.
  */
 export function getTodayIST(): string {
-    const now = new Date();
-    const istOffset = 5.5 * 60 * 60 * 1000;
-    const istDate = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + istOffset);
-    return istDate.toISOString().split('T')[0];
+    const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+    return formatter.format(new Date());
 }
 
 /**
@@ -33,8 +36,28 @@ export function getTodayIST(): string {
  */
 export function getNowIST(): Date {
     const now = new Date();
-    const istOffset = 5.5 * 60 * 60 * 1000;
-    return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + istOffset);
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hourCycle: 'h23'
+    });
+    
+    const parts = formatter.formatToParts(now);
+    const getVal = (type: string) => parseInt(parts.find(p => p.type === type)!.value, 10);
+    
+    return new Date(
+        getVal('year'),
+        getVal('month') - 1,
+        getVal('day'),
+        getVal('hour'),
+        getVal('minute'),
+        getVal('second')
+    );
 }
 
 /**
