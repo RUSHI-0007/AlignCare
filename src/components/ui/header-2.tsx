@@ -1,138 +1,202 @@
 'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { MenuToggleIcon } from '@/components/ui/menu-toggle-icon';
 import { useScroll } from '@/components/ui/use-scroll';
+import { useDemoStore, useActiveDemo } from '@/store/useDemoStore';
+import { CLINIC_DEMOS, DEMO_ORDER } from '@/lib/clinicDemos';
 
 const links = [
-    { label: 'Services', href: '#services' },
-    { label: 'Clinic', href: '#clinic' },
-    { label: 'Home Visit', href: '#home-visit' },
+    { label: 'Services', href: '/#services' },
+    { label: 'Automation', href: '/#automation' },
+    { label: 'Clinic', href: '/#clinic' },
+    { label: 'FAQ', href: '/#faq' },
 ];
 
-/* ── Blue Glassy Aligncare Navbar ─────────────────────────────────────────── */
 export function Header() {
     const [open, setOpen] = React.useState(false);
     const scrolled = useScroll(10);
+    const demoId = useDemoStore((s) => s.demoId);
+    const setDemoId = useDemoStore((s) => s.setDemoId);
+    const demo = useActiveDemo();
 
-    // Lock scroll when mobile menu open
     React.useEffect(() => {
         document.body.style.overflow = open ? 'hidden' : '';
         return () => { document.body.style.overflow = ''; };
     }, [open]);
 
-    /* Blue glass — strong visible border + multi-layer shadow for realism */
     const glassStyle: React.CSSProperties = {
-        background: 'rgba(224, 232, 255, 0.70)',
-        backdropFilter: 'blur(20px) saturate(1.8)',
-        border: '1px solid rgba(45, 91, 227, 0.25)',
+        background: scrolled ? 'rgba(250, 247, 242, 0.88)' : 'rgba(250, 247, 242, 0.78)',
+        backdropFilter: 'blur(20px) saturate(1.5)',
+        borderColor: scrolled ? 'rgba(45, 91, 227, 0.22)' : 'rgba(15, 30, 60, 0.08)',
         boxShadow: scrolled
-            ? '0 8px 32px rgba(45, 91, 227, 0.18), 0 2px 8px rgba(15, 30, 60, 0.12), inset 0 1px 0 rgba(255,255,255,0.6)'
-            : '0 4px 20px rgba(45, 91, 227, 0.12), 0 1px 4px rgba(15, 30, 60, 0.06), inset 0 1px 0 rgba(255,255,255,0.5)',
+            ? '0 10px 30px rgba(15, 30, 60, 0.12)'
+            : '0 2px 12px rgba(15, 30, 60, 0.06)',
     };
 
     return (
-        <header
-            className={cn(
-                'sticky top-0 z-50 mx-auto w-full max-w-5xl transition-all duration-500 ease-out',
-                scrolled && !open
-                    ? 'md:top-4 md:rounded-full'
-                    : 'md:top-0 md:rounded-none',
-            )}
-            style={glassStyle}
-        >
-            <nav
-                className={cn(
-                    'flex h-14 w-full items-center justify-between px-6 md:h-13 transition-all duration-300',
-                    scrolled && 'md:px-4',
-                )}
-            >
-                {/* Aligncare 3-colour wordmark */}
-                <Link
-                    href="/"
-                    className="font-bold text-xl select-none"
-                    style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', letterSpacing: '-0.02em' }}
+        <>
+            <div className="sticky top-0 z-50 px-0 md:px-4 md:pt-3 transition-all duration-300">
+                <header
+                    className={cn(
+                        'mx-auto w-full max-w-6xl border-b md:border md:rounded-full transition-all duration-300 ease-out',
+                    )}
+                    style={glassStyle}
                 >
-                    <span style={{ color: '#0F1E3C' }}>Align</span>
-                    <span style={{ color: '#2D5BE3' }}>care</span>
-                    <span style={{ color: '#0D9488' }}>.</span>
-                </Link>
-
-                {/* Desktop nav */}
-                <div className="hidden md:flex items-center gap-1">
-                    {links.map((link) => (
-                        <a
-                            key={link.label}
-                            href={link.href}
-                            className={buttonVariants({ variant: 'ghost' })}
-                            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#0F1E3C', fontSize: '0.875rem' }}
+                    <nav className="flex h-14 w-full items-center justify-between px-4 md:px-6 gap-2">
+                        {/* Wordmark */}
+                        <Link
+                            href={`/?demo=${demo.id}`}
+                            className="font-bold text-xl select-none shrink-0 tracking-tight"
                         >
-                            {link.label}
-                        </a>
-                    ))}
-                </div>
+                            <span style={{ color: '#0F1E3C' }}>{demo.wordmark.first}</span>
+                            <span style={{ color: '#2D5BE3' }}>{demo.wordmark.second}</span>
+                            <span style={{ color: '#0D9488' }}>{demo.wordmark.dot}</span>
+                        </Link>
 
-                {/* Book Now CTA — indigo */}
-                <div className="hidden md:block">
-                    <Link href="/booking">
-                        <Button
-                            className="rounded-full px-5 font-semibold"
-                            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
-                        >
-                            Book Now
-                        </Button>
-                    </Link>
-                </div>
+                        {/* Desktop nav */}
+                        <div className="hidden lg:flex items-center gap-0.5">
+                            {links.map((link) => (
+                                <Link
+                                    key={link.label}
+                                    href={link.href}
+                                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                                    style={{ color: '#0F1E3C', fontSize: '0.875rem', fontWeight: 500 }}
+                                >
+                                    {link.label}
+                                </Link>
+                            ))}
+                        </div>
 
-                {/* Mobile hamburger */}
-                <Button
-                    size="icon"
-                    variant="outline"
-                    onClick={() => setOpen(!open)}
-                    className="md:hidden rounded-full"
-                    aria-label="Toggle menu"
-                    style={{ borderColor: 'rgba(45,91,227,0.3)', color: '#2D5BE3' }}
-                >
-                    <MenuToggleIcon open={open} className="size-5" duration={300} />
-                </Button>
-            </nav>
-
-            {/* ── Mobile menu drawer ── */}
-            <div
-                className={cn(
-                    'fixed top-14 right-0 bottom-0 left-0 z-50 md:hidden overflow-hidden transition-all duration-300',
-                    open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-                )}
-                style={{
-                    background: 'rgba(224, 232, 255, 0.92)',
-                    backdropFilter: 'blur(24px)',
-                    borderTop: '1px solid rgba(45,91,227,0.15)',
-                }}
-            >
-                <div className="flex h-full flex-col justify-between p-6 gap-4">
-                    <div className="grid gap-2 pt-2">
-                        {links.map((link) => (
-                            <a
-                                key={link.label}
-                                href={link.href}
-                                onClick={() => setOpen(false)}
-                                className={buttonVariants({ variant: 'ghost', className: 'justify-start text-base h-12' })}
-                                style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#0F1E3C' }}
+                        {/* Niche Demo Switcher + Book CTA */}
+                        <div className="hidden md:flex items-center gap-2.5">
+                            <div
+                                className="flex items-center rounded-full border border-[#CBD5E1] bg-white/90 p-0.5"
+                                role="group"
+                                aria-label="Switch clinic demo niche"
                             >
-                                {link.label}
-                            </a>
-                        ))}
-                    </div>
-                    <Link href="/booking" onClick={() => setOpen(false)}>
-                        <Button className="w-full h-12 rounded-full font-semibold text-base"
-                            style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
-                            Book Now
+                                {DEMO_ORDER.map((id) => {
+                                    const active = demoId === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            onClick={() => setDemoId(id)}
+                                            className="rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer"
+                                            style={{
+                                                backgroundColor: active ? '#0F1E3C' : 'transparent',
+                                                color: active ? '#FFFFFF' : '#475569',
+                                            }}
+                                        >
+                                            {CLINIC_DEMOS[id].label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <Link href={`/booking?demo=${demo.id}`}>
+                                <Button className="rounded-full px-5 font-semibold text-sm bg-[#2D5BE3] hover:bg-[#1E40AF] text-white">
+                                    Book Now
+                                </Button>
+                            </Link>
+                        </div>
+
+                        {/* Mobile hamburger */}
+                        <Button
+                            size="icon"
+                            variant="outline"
+                            onClick={() => setOpen((v) => !v)}
+                            className="md:hidden rounded-full bg-white/80"
+                            aria-label="Toggle menu"
+                            aria-expanded={open}
+                            style={{ borderColor: 'rgba(45,91,227,0.3)', color: '#2D5BE3' }}
+                        >
+                            <MenuToggleIcon open={open} className="size-5" duration={250} />
                         </Button>
-                    </Link>
-                </div>
+                    </nav>
+                </header>
             </div>
-        </header>
+
+            {/* Mobile drawer rendered OUTSIDE header so backdrop-filter never clips position:fixed */}
+            {open && (
+                <div
+                    className="fixed inset-x-0 top-14 bottom-0 z-[70] md:hidden flex flex-col justify-between p-6 overflow-y-auto"
+                    style={{
+                        background: 'rgba(250, 247, 242, 0.98)',
+                        backdropFilter: 'blur(20px)',
+                        borderTop: '1px solid #E2E8F0',
+                    }}
+                >
+                    <div className="space-y-6">
+                        <div>
+                            <p className="text-[11px] font-bold uppercase tracking-widest text-[#64748B] mb-2">
+                                Switch Demo Clinic
+                            </p>
+                            <div className="grid grid-cols-3 gap-2">
+                                {DEMO_ORDER.map((id) => {
+                                    const active = demoId === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            type="button"
+                                            onClick={() => setDemoId(id)}
+                                            className="rounded-xl border py-2.5 text-sm font-semibold transition-all"
+                                            style={{
+                                                backgroundColor: active ? '#0F1E3C' : '#FFFFFF',
+                                                borderColor: active ? '#0F1E3C' : '#CBD5E1',
+                                                color: active ? '#FFFFFF' : '#0F1E3C',
+                                            }}
+                                        >
+                                            {CLINIC_DEMOS[id].label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="grid gap-1">
+                            {links.map((link) => (
+                                <Link
+                                    key={link.label}
+                                    href={link.href}
+                                    onClick={() => setOpen(false)}
+                                    className="rounded-xl px-4 py-3 text-base font-semibold text-[#0F1E3C] hover:bg-[#EEF2FF] transition-colors"
+                                >
+                                    {link.label}
+                                </Link>
+                            ))}
+                            <Link
+                                href="/#home-visit"
+                                onClick={() => setOpen(false)}
+                                className="rounded-xl px-4 py-3 text-base font-semibold text-[#0F1E3C] hover:bg-[#EEF2FF] transition-colors"
+                            >
+                                {demo.id === 'dental' ? 'Automation' : 'Home Visit'}
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2.5 pt-6 border-t border-[#E2E8F0]">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setOpen(false);
+                                window.dispatchEvent(new CustomEvent('open-clinic-chatbot', { detail: { startBooking: true } }));
+                            }}
+                            className="w-full h-12 rounded-full font-semibold text-sm border border-[#0F1E3C] text-[#0F1E3C] bg-white"
+                        >
+                            Chat With AI Receptionist
+                        </button>
+                        <Link href={`/booking?demo=${demo.id}`} onClick={() => setOpen(false)} className="block">
+                            <Button className="w-full h-12 rounded-full font-semibold text-base bg-[#2D5BE3] hover:bg-[#1E40AF] text-white">
+                                Book Appointment
+                            </Button>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </>
     );
 }

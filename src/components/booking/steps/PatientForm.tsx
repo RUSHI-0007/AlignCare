@@ -14,7 +14,7 @@ export default function PatientForm() {
         serviceType,
         visitType,
         selectedDate,
-        selectedTime
+        selectedTime,
     } = useBookingStore();
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -26,9 +26,8 @@ export default function PatientForm() {
     };
 
     const isFormValid =
-        patientDetails.name.length > 2 &&
-        patientDetails.phone.length > 7 &&
-        (patientDetails.email?.includes('@') ?? false);
+        patientDetails.name.trim().length > 1 &&
+        patientDetails.phone.trim().length > 6;
 
     const handleSubmit = async () => {
         if (!isFormValid) return;
@@ -41,135 +40,132 @@ export default function PatientForm() {
         setIsSubmitting(true);
         setError('');
 
-        // Prepare full payload
-        const payload = {
-            serviceType,
-            visitType,
-            date: selectedDate,
-            time: selectedTime,
-            patient: patientDetails
-        };
-
         try {
-            const res = await confirmBooking(payload);
+            const res = await confirmBooking({
+                serviceType,
+                visitType,
+                date: selectedDate,
+                time: selectedTime,
+                patient: patientDetails,
+            });
             if (res.success) {
-                // Proceed to confirmation screen
                 nextStep();
             } else {
-                console.error("Booking failed:", res.error);
-
-                if (res.error === 'SLOT_JUST_TAKEN') {
-                    setError('That slot was just booked by someone else! Please go back and select a different time.');
-                } else {
-                    setError(res.error || 'Failed to secure appointment. Please try again.');
-                }
+                setError(
+                    res.error === 'SLOT_JUST_TAKEN'
+                        ? 'That slot was just booked. Please go back and pick another time.'
+                        : res.error || 'Could not confirm booking. Please try again.'
+                );
                 setIsSubmitting(false);
             }
-        } catch (err) {
-            setError('An unexpected error occurred.');
+        } catch {
+            setError('An unexpected error occurred. Please try again.');
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="space-y-8">
-            <div className="bg-white border border-[#E2E8F0] rounded-3xl p-8 shadow-sm">
-                <h3 className="text-2xl font-semibold mb-6 text-clinic-navy text-center">Patient Details</h3>
+        <div className="space-y-6">
+            <div className="bg-white border border-[#E2E8F0] rounded-3xl p-6 sm:p-8 shadow-xs">
+                <h3 className="text-xl sm:text-2xl font-bold mb-1 text-[#0F1E3C] text-center">
+                    Your Details
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] text-center mb-6">
+                    Demo mode — enter any test name &amp; phone to preview the confirmation flow.
+                </p>
 
                 {error && (
-                    <div className="p-4 mb-6 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm text-center">
+                    <div className="p-4 mb-5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm text-center">
                         {error}
                     </div>
                 )}
 
-                <div className="space-y-6">
-                    <div className="relative group">
-                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-clinic-blue-600 transition-colors">
-                            <User size={20} />
+                <div className="space-y-5">
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#64748B]">
+                            <User size={18} />
                         </div>
                         <input
                             type="text"
                             name="name"
+                            autoComplete="name"
                             value={patientDetails.name}
                             onChange={handleInputChange}
-                            className="w-full bg-slate-50 border border-[#E2E8F0] rounded-xl py-4 pl-12 pr-4 text-clinic-navy focus:outline-none focus:border-clinic-blue-600 focus:ring-1 focus:ring-clinic-blue-600 transition-all placeholder:text-slate-400 focus:bg-white"
-                            placeholder="Full Legal Name"
+                            className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#0F1E3C] focus:outline-none focus:border-[#2D5BE3] focus:bg-white placeholder:text-[#64748B]"
+                            placeholder="Full Name *"
                             required
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="relative group">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-clinic-blue-600 transition-colors">
-                                <Phone size={20} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#64748B]">
+                                <Phone size={18} />
                             </div>
                             <input
                                 type="tel"
                                 name="phone"
+                                autoComplete="tel"
                                 value={patientDetails.phone}
                                 onChange={handleInputChange}
-                                className="w-full bg-slate-50 border border-[#E2E8F0] rounded-xl py-4 pl-12 pr-4 text-clinic-navy focus:outline-none focus:border-clinic-blue-600 focus:ring-1 focus:ring-clinic-blue-600 transition-all placeholder:text-slate-400 focus:bg-white"
-                                placeholder="Phone Number"
+                                className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#0F1E3C] focus:outline-none focus:border-[#2D5BE3] focus:bg-white placeholder:text-[#64748B]"
+                                placeholder="Phone / WhatsApp *"
                                 required
                             />
                         </div>
 
-                        <div className="relative group">
-                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-clinic-blue-600 transition-colors">
-                                <Mail size={20} />
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#64748B]">
+                                <Mail size={18} />
                             </div>
                             <input
                                 type="email"
                                 name="email"
-                                value={patientDetails.email}
+                                autoComplete="email"
+                                value={patientDetails.email || ''}
                                 onChange={handleInputChange}
-                                className="w-full bg-slate-50 border border-[#E2E8F0] rounded-xl py-4 pl-12 pr-4 text-clinic-navy focus:outline-none focus:border-clinic-blue-600 focus:ring-1 focus:ring-clinic-blue-600 transition-all placeholder:text-slate-400 focus:bg-white"
-                                placeholder="Email Address"
-                                required
+                                className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#0F1E3C] focus:outline-none focus:border-[#2D5BE3] focus:bg-white placeholder:text-[#64748B]"
+                                placeholder="Email (optional)"
                             />
                         </div>
                     </div>
 
-                    <div className="relative group">
-                        <div className="absolute top-4 left-0 pl-4 pointer-events-none text-slate-400 group-focus-within:text-clinic-blue-600 transition-colors">
-                            <FileText size={20} />
+                    <div className="relative">
+                        <div className="absolute top-3.5 left-0 pl-4 pointer-events-none text-[#64748B]">
+                            <FileText size={18} />
                         </div>
                         <textarea
                             name="issue"
-                            value={patientDetails.issue}
+                            value={patientDetails.issue || ''}
                             onChange={handleInputChange}
-                            rows={4}
-                            className="w-full bg-slate-50 border border-[#E2E8F0] rounded-xl py-4 pl-12 pr-4 text-clinic-navy focus:outline-none focus:border-clinic-blue-600 focus:ring-1 focus:ring-clinic-blue-600 transition-all placeholder:text-slate-400 focus:bg-white resize-none custom-scrollbar"
-                            placeholder="Briefly describe your symptoms or reason for visit (optional)"
+                            rows={3}
+                            className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl py-3.5 pl-11 pr-4 text-sm text-[#0F1E3C] focus:outline-none focus:border-[#2D5BE3] focus:bg-white placeholder:text-[#64748B] resize-none"
+                            placeholder="Reason for visit or symptoms (optional)"
                         />
                     </div>
                 </div>
             </div>
 
-            <div className="flex justify-between pt-6 border-t border-[#E2E8F0]">
+            <div className="flex justify-between pt-4 border-t border-[#E2E8F0]">
                 <button
+                    type="button"
                     onClick={prevStep}
                     disabled={isSubmitting}
-                    className="px-6 py-3 rounded-full font-medium transition-all border border-[#E2E8F0] hover:bg-slate-50 text-clinic-muted hover:text-clinic-navy disabled:opacity-50"
+                    className="px-6 py-3 rounded-full font-semibold text-sm border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#0F1E3C] disabled:opacity-50 cursor-pointer"
                 >
-                    Back
+                    ← Back
                 </button>
                 <button
+                    type="button"
                     onClick={handleSubmit}
                     disabled={!isFormValid || isSubmitting}
-                    className={`px-8 py-3 rounded-full font-semibold transition-all flex items-center gap-2 ${isFormValid && !isSubmitting
-                        ? 'bg-clinic-blue-600 hover:bg-clinic-blue-700 text-white shadow-md hover:shadow-lg'
-                        : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                        }`}
+                    className={`px-8 py-3 rounded-full font-bold text-sm transition-all flex items-center gap-2 ${
+                        isFormValid && !isSubmitting
+                            ? 'bg-[#2D5BE3] hover:bg-[#1E40AF] text-white shadow-md cursor-pointer'
+                            : 'bg-[#E2E8F0] text-[#64748B] cursor-not-allowed'
+                    }`}
                 >
-                    {isSubmitting ? (
-                        <>
-                            <div className="w-5 h-5 border-t-2 border-white rounded-full animate-spin"></div>
-                            Processing...
-                        </>
-                    ) : (
-                        'Confirm Appointment'
-                    )}
+                    {isSubmitting ? 'Confirming…' : 'Confirm Demo Appointment'}
                 </button>
             </div>
         </div>

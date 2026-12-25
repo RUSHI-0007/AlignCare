@@ -3,19 +3,28 @@
 import React, { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import Image from "next/image"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { ArrowRight } from "lucide-react"
 
 interface Feature {
+    id?: string
     step: string
     title?: string
+    duration?: string
+    feeHint?: string
     content: string
     image: string
+    imageAlt?: string
+    homeOnly?: boolean
 }
 
 interface FeatureStepsProps {
     features: Feature[]
     className?: string
+    eyebrow?: string
     title?: string
+    demoId?: string
     autoPlayInterval?: number
     imageHeight?: string
 }
@@ -23,125 +32,178 @@ interface FeatureStepsProps {
 export function FeatureSteps({
     features,
     className,
+    eyebrow = "Our Specializations",
     title = "Our Services",
-    autoPlayInterval = 4000,
-    imageHeight = "h-[400px]",
+    demoId = "physio",
+    autoPlayInterval = 5500,
+    imageHeight = "h-[280px] sm:h-[340px] md:h-[440px]",
 }: FeatureStepsProps) {
     const [currentFeature, setCurrentFeature] = useState(0)
     const [progress, setProgress] = useState(0)
 
     useEffect(() => {
+        setCurrentFeature(0)
+        setProgress(0)
+    }, [demoId, features.length])
+
+    useEffect(() => {
         const timer = setInterval(() => {
-            if (progress < 100) {
-                setProgress((prev) => prev + 100 / (autoPlayInterval / 100))
-            } else {
-                setCurrentFeature((prev) => (prev + 1) % features.length)
-                setProgress(0)
-            }
+            setProgress((prev) => {
+                if (prev < 100) {
+                    return prev + 100 / (autoPlayInterval / 100)
+                }
+                setCurrentFeature((idx) => (idx + 1) % features.length)
+                return 0
+            })
         }, 100)
         return () => clearInterval(timer)
-    }, [progress, features.length, autoPlayInterval])
+    }, [features.length, autoPlayInterval])
+
+    const active = features[currentFeature] || features[0]
 
     return (
-        <div className={cn("py-20 px-6 md:px-12", className)} style={{ backgroundColor: '#F0F4FF' }}>
+        <section
+            id="services"
+            className={cn("py-20 px-5 md:px-10 scroll-mt-20", className)}
+            style={{ backgroundColor: '#F0F4FF' }}
+        >
             <div className="max-w-6xl mx-auto w-full">
-                {/* Section header */}
-                <div className="text-center mb-14">
-                    <p className="text-xs tracking-widest uppercase mb-3"
-                        style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', color: '#64748B' }}>
-                        Our Specialisations
+                <div className="text-center mb-12">
+                    <p className="text-xs font-semibold tracking-widest uppercase mb-3 text-[#475569]">
+                        {eyebrow}
                     </p>
-                    <h2 className="font-bold"
-                        style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#0F1E3C', letterSpacing: '-0.025em' }}>
+                    <h2
+                        className="font-bold text-[#0F1E3C]"
+                        style={{ fontSize: 'clamp(1.9rem, 4vw, 2.85rem)', letterSpacing: '-0.025em' }}
+                    >
                         {title}
                     </h2>
+                    <p className="text-sm text-[#475569] mt-2">
+                        Tap any treatment to preview details and book directly.
+                    </p>
                 </div>
 
-                <div className="flex flex-col md:grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-                    {/* Left — step list */}
-                    <div className="order-2 md:order-1 space-y-6">
-                        {features.map((feature, index) => (
-                            <motion.div
-                                key={index}
-                                className="flex items-start gap-5 cursor-pointer"
-                                initial={{ opacity: 0.3 }}
-                                animate={{ opacity: index === currentFeature ? 1 : 0.35 }}
-                                transition={{ duration: 0.5 }}
-                                onClick={() => { setCurrentFeature(index); setProgress(0); }}
-                            >
-                                {/* Step indicator */}
-                                <motion.div
-                                    className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 font-bold text-sm"
+                <div className="flex flex-col md:grid md:grid-cols-2 gap-8 md:gap-12 items-start">
+                    {/* Left — selectable treatment list with readable contrast */}
+                    <div className="order-2 md:order-1 space-y-3 w-full">
+                        {features.map((feature, index) => {
+                            const isActive = index === currentFeature
+                            const bookHref = feature.homeOnly
+                                ? `/booking?demo=${demoId}&type=home&service=${encodeURIComponent(feature.id || '')}`
+                                : `/booking?demo=${demoId}&service=${encodeURIComponent(feature.id || '')}`
+
+                            return (
+                                <div
+                                    key={feature.id || feature.step}
+                                    onClick={() => { setCurrentFeature(index); setProgress(0); }}
+                                    role="button"
+                                    tabIndex={0}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault()
+                                            setCurrentFeature(index)
+                                            setProgress(0)
+                                        }
+                                    }}
+                                    className="rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer"
                                     style={{
-                                        backgroundColor: index <= currentFeature ? '#2D5BE3' : '#EEF2FF',
-                                        borderColor: index <= currentFeature ? '#2D5BE3' : '#C7D2FE',
-                                        color: index <= currentFeature ? '#fff' : '#64748B',
-                                        transform: index === currentFeature ? 'scale(1.1)' : 'scale(1)',
-                                        transition: 'all 0.3s ease',
+                                        backgroundColor: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
+                                        borderColor: isActive ? '#2D5BE3' : '#CBD5E1',
+                                        boxShadow: isActive ? '0 10px 28px rgba(45,91,227,0.12)' : 'none',
+                                        opacity: isActive ? 1 : 0.85,
                                     }}
                                 >
-                                    {index < currentFeature ? (
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                                    ) : (
-                                        <span>{index + 1}</span>
-                                    )}
-                                </motion.div>
-
-                                <div className="flex-1">
-                                    <h3 className="font-bold mb-1"
-                                        style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '1.15rem', color: '#0F1E3C' }}>
-                                        {feature.title || feature.step}
-                                    </h3>
-                                    <p className="text-sm leading-relaxed"
-                                        style={{ fontFamily: 'DM Sans, sans-serif', color: '#64748B', lineHeight: 1.75 }}>
-                                        {feature.content}
-                                    </p>
-
-                                    {/* Progress bar — only on active step */}
-                                    {index === currentFeature && (
-                                        <div className="mt-3 h-1 rounded-full overflow-hidden" style={{ backgroundColor: '#C7D2FE' }}>
-                                            <motion.div
-                                                className="h-full rounded-full"
-                                                style={{ backgroundColor: '#2D5BE3', width: `${progress}%` }}
-                                            />
+                                    <div className="flex items-start gap-4">
+                                        <div
+                                            className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center border-2 font-bold text-xs"
+                                            style={{
+                                                backgroundColor: isActive ? '#2D5BE3' : '#EEF2FF',
+                                                borderColor: isActive ? '#2D5BE3' : '#C7D2FE',
+                                                color: isActive ? '#FFFFFF' : '#1E3A8A',
+                                            }}
+                                        >
+                                            {index + 1}
                                         </div>
-                                    )}
+
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                                <h3 className="font-bold text-base text-[#0F1E3C]">
+                                                    {feature.title || feature.step}
+                                                </h3>
+                                                {feature.duration && (
+                                                    <span className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E3A8A]">
+                                                        {feature.duration}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-sm leading-relaxed text-[#475569]">
+                                                {feature.content}
+                                            </p>
+
+                                            {isActive && (
+                                                <div className="mt-3 space-y-3">
+                                                    <Link
+                                                        href={bookHref}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2D5BE3] hover:text-[#1E40AF]"
+                                                    >
+                                                        Book this service <ArrowRight size={14} />
+                                                    </Link>
+                                                    <div className="h-1 rounded-full overflow-hidden bg-[#DCE5FC]">
+                                                        <div
+                                                            className="h-full rounded-full bg-[#2D5BE3] transition-all duration-100"
+                                                            style={{ width: `${Math.min(progress, 100)}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                            </motion.div>
-                        ))}
+                            )
+                        })}
                     </div>
 
                     {/* Right — animated image */}
-                    <div className={cn("order-1 md:order-2 relative w-full overflow-hidden rounded-2xl", imageHeight)}
-                        style={{ boxShadow: '0 12px 48px rgba(45,91,227,0.18)' }}>
+                    <div
+                        className={cn(
+                            "order-1 md:order-2 md:sticky md:top-24 relative w-full overflow-hidden rounded-3xl bg-[#E2E8F0]",
+                            imageHeight
+                        )}
+                        style={{ boxShadow: '0 16px 48px rgba(15,30,60,0.16)' }}
+                    >
                         <AnimatePresence mode="wait">
-                            {features.map((feature, index) =>
-                                index === currentFeature && (
-                                    <motion.div
-                                        key={index}
-                                        className="absolute inset-0 rounded-2xl overflow-hidden"
-                                        initial={{ y: 60, opacity: 0, rotateX: -10 }}
-                                        animate={{ y: 0, opacity: 1, rotateX: 0 }}
-                                        exit={{ y: -60, opacity: 0, rotateX: 10 }}
-                                        transition={{ duration: 0.5, ease: "easeInOut" }}
-                                    >
-                                        <Image
-                                            src={feature.image}
-                                            alt={feature.step}
-                                            className="w-full h-full object-cover"
-                                            width={800}
-                                            height={500}
-                                        />
-                                        {/* Gradient overlay so text could sit on top */}
-                                        <div className="absolute inset-0"
-                                            style={{ background: 'linear-gradient(to top, rgba(45,91,227,0.25) 0%, transparent 60%)' }} />
-                                    </motion.div>
-                                )
-                            )}
+                            <motion.div
+                                key={`${demoId}-${active.id || active.step}`}
+                                className="absolute inset-0"
+                                initial={{ opacity: 0.2, scale: 1.03 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0.2 }}
+                                transition={{ duration: 0.35, ease: "easeOut" }}
+                            >
+                                <Image
+                                    src={active.image}
+                                    alt={active.imageAlt || active.title || active.step}
+                                    className="w-full h-full object-cover object-center"
+                                    fill
+                                    sizes="(max-width: 768px) 100vw, 50vw"
+                                    priority={currentFeature === 0}
+                                />
+                                <div
+                                    className="absolute inset-0"
+                                    style={{ background: 'linear-gradient(to top, rgba(15,30,60,0.72) 0%, transparent 55%)' }}
+                                />
+                                <div className="absolute bottom-5 left-5 right-5 text-white">
+                                    <p className="text-xs font-semibold uppercase tracking-wider text-[#5EEAD4]">
+                                        {active.feeHint || active.step}
+                                    </p>
+                                    <p className="text-lg font-bold leading-snug">{active.title || active.step}</p>
+                                </div>
+                            </motion.div>
                         </AnimatePresence>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     )
 }
