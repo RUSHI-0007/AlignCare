@@ -1,5 +1,5 @@
-import ClientHomePage from '@/components/home/ClientHomePage';
+import WableFlagshipPage from '@/components/wable/WableFlagshipPage';
 
 export default function WablePage() {
-    return <ClientHomePage initialDemoId="wable" />;
+    return <WableFlagshipPage />;
 }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import BookingWizard from "@/components/booking/BookingWizard";
 import BookingFooterNav from "@/components/booking/BookingFooterNav";
 import type { Metadata } from "next";
@@ -58,7 +59,19 @@ export async function generateMetadata({
     };
 }
 
-export default function BookingPage() {
+export default async function BookingPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ demo?: string; service?: string; type?: string }>;
+}) {
+    const sp = await searchParams;
+    if (sp?.demo?.toLowerCase() === "wable") {
+        const params = new URLSearchParams();
+        if (sp.service) params.set("service", sp.service);
+        if (sp.type) params.set("type", sp.type);
+        const qs = params.toString();
+        redirect(qs ? `/wable/book?${qs}` : "/wable/book");
+    }
     return (
         <div className="min-h-screen bg-[#FAF7F2] pt-10 md:pt-14 pb-24 relative overflow-hidden">
             {/* Soft background glow */}
