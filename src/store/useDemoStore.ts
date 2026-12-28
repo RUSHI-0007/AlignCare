@@ -7,7 +7,7 @@ interface DemoState {
 }
 
 export const isValidDemoId = (val: string | null | undefined): val is ClinicDemoId =>
-    val === 'physio' || val === 'dental' || val === 'vet';
+    val === 'physio' || val === 'dental' || val === 'vet' || val === 'wable';
 
 export const useDemoStore = create<DemoState>((set) => ({
     demoId: 'physio',

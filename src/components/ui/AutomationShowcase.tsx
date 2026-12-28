@@ -45,8 +45,8 @@ export default function AutomationShowcase() {
     const current = FLOW_STEPS[activeIdx];
     const dynamicSample =
         activeIdx === 0
-            ? demo.id === 'dental'
-                ? 'Patient asks: "Do you have a slot tomorrow for a toothache or cleaning?" -> AI checks open chairs instantly.'
+            ? demo.id === 'dental' || demo.id === 'wable'
+                ? 'Patient asks: "Do you have a slot tomorrow for kids care, wisdom tooth pain, or consultation?" -> AI checks open chairs instantly.'
                 : demo.id === 'vet'
                   ? 'Pet owner asks: "Do you have a vaccine appointment for my puppy this week?" -> AI checks open vet slots instantly.'
                   : 'Patient asks: "Do you have a morning slot tomorrow for back pain relief?" -> AI checks open times instantly.'
@@ -67,7 +67,9 @@ export default function AutomationShowcase() {
                         <span className="font-serif-accent text-[#2D5BE3]">An Automated Front Desk.</span>
                     </h2>
                     <p className="text-sm md:text-base text-[#475569] leading-relaxed">
-                        Reusable across physiotherapy, dental, veterinary, and local service businesses. Click each step to see what happens automatically after a visitor lands on your site.
+                        {demo.isCustomBrand
+                            ? 'Click each step to see how every Google, Instagram, and website inquiry automatically turns into a confirmed chair appointment.'
+                            : 'Reusable across physiotherapy, dental, veterinary, and local service businesses. Click each step to see what happens automatically after a visitor lands on your site.'}
                     </p>
                 </div>
 

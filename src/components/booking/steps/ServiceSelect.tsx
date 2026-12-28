@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useBookingStore } from '@/store/useBookingStore';
 import { useActiveDemo } from '@/store/useDemoStore';
 import { VisitType } from '@/types/appointment.types';
-import { Stethoscope, Home, Building2, Clock, Check } from 'lucide-react';
+import { Stethoscope, Sparkles, Home, Building2, Clock, Check, AlertCircle } from 'lucide-react';
 
 export default function ServiceSelect() {
     const { serviceType, setServiceType, visitType, setVisitType, nextStep } = useBookingStore();
@@ -49,9 +49,9 @@ export default function ServiceSelect() {
         },
         {
             id: 'HOME',
-            title: demo.id === 'dental' ? 'Priority / Callback' : 'Home Visit',
+            title: demo.id === 'dental' || demo.id === 'wable' ? 'Priority / Callback' : 'Home Visit',
             icon: Home,
-            desc: demo.id === 'dental'
+            desc: demo.id === 'dental' || demo.id === 'wable'
                 ? 'Priority urgent triage & quick front-desk callback'
                 : 'Certified specialist comes to your doorstep',
         },
@@ -63,7 +63,7 @@ export default function ServiceSelect() {
         <div className="space-y-8">
             <div>
                 <h3 className="text-lg sm:text-xl font-bold mb-1 text-[#0F1E3C]">
-                    1. Select Treatment ({demo.label})
+                    1. Select Treatment{demo.isCustomBrand ? '' : ` (${demo.label})`}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#475569] mb-4">
                     Synced with all 5 treatments shown on the homepage.
@@ -103,7 +103,9 @@ export default function ServiceSelect() {
                                             color: isSelected ? '#FFFFFF' : '#2D5BE3',
                                         }}
                                     >
-                                        {service.homeOnly ? <Home size={20} /> : <Stethoscope size={20} />}
+                                        {service.homeOnly
+                                            ? (demo.id === 'dental' || demo.id === 'wable' ? <AlertCircle size={20} /> : <Home size={20} />)
+                                            : (demo.id === 'dental' || demo.id === 'wable' ? <Sparkles size={20} /> : <Stethoscope size={20} />)}
                                     </div>
                                     {isSelected && (
                                         <span className="h-6 w-6 rounded-full bg-white/25 text-white flex items-center justify-center">

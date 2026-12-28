@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useActiveDemo } from '@/store/useDemoStore';
+import { usePathname } from 'next/navigation';
 import { Bot, X, Send, Calendar, CheckCircle2, MessageCircle, Sparkles, Clock, PhoneCall } from 'lucide-react';
 import Link from 'next/link';
 import { addDays, format } from 'date-fns';
@@ -39,6 +40,8 @@ function makeUpcomingDays() {
 
 export default function ClinicChatbot() {
     const demo = useActiveDemo();
+    const pathname = usePathname();
+    const isBookingRoute = pathname?.startsWith('/booking');
     const [open, setOpen] = useState(false);
     const [input, setInput] = useState('');
     const [typing, setTyping] = useState(false);
@@ -290,7 +293,12 @@ export default function ClinicChatbot() {
                     ) : (
                         <button
                             type="button"
-                            onClick={() => setOpen(true)}
+                            onClick={() => {
+                                setOpen(true);
+                                setTimeout(() => {
+                                    answerFromKnowledge('clinic hours and address');
+                                }, 120);
+                            }}
                             className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white py-2.5 text-xs font-semibold text-[#0F1E3C]"
                         >
                             <Clock size={14} /> Hours
@@ -304,13 +312,15 @@ export default function ClinicChatbot() {
                     >
                         <Bot size={14} /> AI Chat
                     </button>
-                    <Link
-                        href={`/booking?demo=${demo.id}`}
-                        className="flex flex-[1.2] items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-bold text-white"
-                        style={{ backgroundColor: '#2D5BE3' }}
-                    >
-                        <Calendar size={14} /> Book Now
-                    </Link>
+                    {!isBookingRoute && (
+                        <Link
+                            href={`/booking?demo=${demo.id}`}
+                            className="flex flex-[1.2] items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-bold text-white"
+                            style={{ backgroundColor: '#2D5BE3' }}
+                        >
+                            <Calendar size={14} /> Book Now
+                        </Link>
+                    )}
                 </div>
             )}
 
@@ -335,7 +345,7 @@ export default function ClinicChatbot() {
                                 <p className="text-sm font-bold truncate">{demo.chatbot.botName}</p>
                                 <p className="text-[11px] text-[#CCFBF1] flex items-center gap-1.5">
                                     <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
-                                    24/7 Simulated Demo · {demo.label}
+                                    {demo.isCustomBrand ? '24/7 AI Preview Assistant' : `24/7 Simulated Demo · ${demo.label}`}
                                 </p>
                             </div>
                         </div>
@@ -416,6 +426,8 @@ export default function ClinicChatbot() {
                         className="flex items-center gap-2 border-t border-[#E2E8F0] bg-white px-3 py-3 shrink-0"
                     >
                         <input
+                            id="clinic-chat-input"
+                            name="clinic-chat-input"
                             type="text"
                             value={input}
                             onChange={(e) => setInput(e.target.value)}

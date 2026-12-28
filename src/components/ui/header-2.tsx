@@ -22,6 +22,14 @@ export function Header() {
     const demoId = useDemoStore((s) => s.demoId);
     const setDemoId = useDemoStore((s) => s.setDemoId);
     const demo = useActiveDemo();
+    const homeBase = demo.id === 'wable' ? '/wable' : `/?demo=${demo.id}`;
+    const bookingHref = demo.id === 'wable' ? '/booking?demo=wable' : `/booking?demo=${demo.id}`;
+    const navLinks = [
+        { label: 'Services', href: `${homeBase}#services` },
+        { label: 'Automation', href: `${homeBase}#automation` },
+        { label: 'Clinic', href: `${homeBase}#clinic` },
+        { label: 'FAQ', href: `${homeBase}#faq` },
+    ];
 
     React.useEffect(() => {
         document.body.style.overflow = open ? 'hidden' : '';
@@ -49,17 +57,22 @@ export function Header() {
                     <nav className="flex h-14 w-full items-center justify-between px-4 md:px-6 gap-2">
                         {/* Wordmark */}
                         <Link
-                            href={`/?demo=${demo.id}`}
-                            className="font-bold text-xl select-none shrink-0 tracking-tight"
+                            href={homeBase}
+                            className="inline-flex items-center gap-2 font-bold text-lg sm:text-xl select-none shrink-0 tracking-tight"
                         >
-                            <span style={{ color: '#0F1E3C' }}>{demo.wordmark.first}</span>
-                            <span style={{ color: '#2D5BE3' }}>{demo.wordmark.second}</span>
-                            <span style={{ color: '#0D9488' }}>{demo.wordmark.dot}</span>
+                            {demo.logoSrc && (
+                                <img src={demo.logoSrc} alt={demo.fullName} className="h-8 w-8 rounded-lg object-contain bg-white" />
+                            )}
+                            <span>
+                                <span style={{ color: '#0F1E3C' }}>{demo.wordmark.first}</span>
+                                <span style={{ color: '#2D5BE3' }}>{demo.wordmark.second}</span>
+                                <span style={{ color: '#0D9488' }}>{demo.wordmark.dot}</span>
+                            </span>
                         </Link>
 
                         {/* Desktop nav */}
                         <div className="hidden lg:flex items-center gap-0.5">
-                            {links.map((link) => (
+                            {navLinks.map((link) => (
                                 <Link
                                     key={link.label}
                                     href={link.href}
@@ -73,31 +86,33 @@ export function Header() {
 
                         {/* Niche Demo Switcher + Book CTA */}
                         <div className="hidden md:flex items-center gap-2.5">
-                            <div
-                                className="flex items-center rounded-full border border-[#CBD5E1] bg-white/90 p-0.5"
-                                role="group"
-                                aria-label="Switch clinic demo niche"
-                            >
-                                {DEMO_ORDER.map((id) => {
-                                    const active = demoId === id;
-                                    return (
-                                        <button
-                                            key={id}
-                                            type="button"
-                                            onClick={() => setDemoId(id)}
-                                            className="rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer"
-                                            style={{
-                                                backgroundColor: active ? '#0F1E3C' : 'transparent',
-                                                color: active ? '#FFFFFF' : '#475569',
-                                            }}
-                                        >
-                                            {CLINIC_DEMOS[id].label}
-                                        </button>
-                                    );
-                                })}
-                            </div>
+                            {!demo.hideDemoSwitcher && (
+                                <div
+                                    className="flex items-center rounded-full border border-[#CBD5E1] bg-white/90 p-0.5"
+                                    role="group"
+                                    aria-label="Switch clinic demo niche"
+                                >
+                                    {DEMO_ORDER.map((id) => {
+                                        const active = demoId === id;
+                                        return (
+                                            <button
+                                                key={id}
+                                                type="button"
+                                                onClick={() => setDemoId(id)}
+                                                className="rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer"
+                                                style={{
+                                                    backgroundColor: active ? '#0F1E3C' : 'transparent',
+                                                    color: active ? '#FFFFFF' : '#475569',
+                                                }}
+                                            >
+                                                {CLINIC_DEMOS[id].label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
 
-                            <Link href={`/booking?demo=${demo.id}`}>
+                            <Link href={bookingHref}>
                                 <Button className="rounded-full px-5 font-semibold text-sm bg-[#2D5BE3] hover:bg-[#1E40AF] text-white">
                                     Book Now
                                 </Button>
@@ -131,34 +146,36 @@ export function Header() {
                     }}
                 >
                     <div className="space-y-6">
-                        <div>
-                            <p className="text-[11px] font-bold uppercase tracking-widest text-[#64748B] mb-2">
-                                Switch Demo Clinic
-                            </p>
-                            <div className="grid grid-cols-3 gap-2">
-                                {DEMO_ORDER.map((id) => {
-                                    const active = demoId === id;
-                                    return (
-                                        <button
-                                            key={id}
-                                            type="button"
-                                            onClick={() => setDemoId(id)}
-                                            className="rounded-xl border py-2.5 text-sm font-semibold transition-all"
-                                            style={{
-                                                backgroundColor: active ? '#0F1E3C' : '#FFFFFF',
-                                                borderColor: active ? '#0F1E3C' : '#CBD5E1',
-                                                color: active ? '#FFFFFF' : '#0F1E3C',
-                                            }}
-                                        >
-                                            {CLINIC_DEMOS[id].label}
-                                        </button>
-                                    );
-                                })}
+                        {!demo.hideDemoSwitcher && (
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-[#64748B] mb-2">
+                                    Switch Demo Clinic
+                                </p>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {DEMO_ORDER.map((id) => {
+                                        const active = demoId === id;
+                                        return (
+                                            <button
+                                                key={id}
+                                                type="button"
+                                                onClick={() => setDemoId(id)}
+                                                className="rounded-xl border py-2.5 text-sm font-semibold transition-all"
+                                                style={{
+                                                    backgroundColor: active ? '#0F1E3C' : '#FFFFFF',
+                                                    borderColor: active ? '#0F1E3C' : '#CBD5E1',
+                                                    color: active ? '#FFFFFF' : '#0F1E3C',
+                                                }}
+                                            >
+                                                {CLINIC_DEMOS[id].label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
-                        </div>
+                        )}
 
                         <div className="grid gap-1">
-                            {links.map((link) => (
+                            {navLinks.map((link) => (
                                 <Link
                                     key={link.label}
                                     href={link.href}
@@ -168,13 +185,15 @@ export function Header() {
                                     {link.label}
                                 </Link>
                             ))}
-                            <Link
-                                href="/#home-visit"
-                                onClick={() => setOpen(false)}
-                                className="rounded-xl px-4 py-3 text-base font-semibold text-[#0F1E3C] hover:bg-[#EEF2FF] transition-colors"
-                            >
-                                {demo.id === 'dental' ? 'Automation' : 'Home Visit'}
-                            </Link>
+                            {demo.id !== 'dental' && demo.id !== 'wable' && (
+                                <Link
+                                    href={`${homeBase}#home-visit`}
+                                    onClick={() => setOpen(false)}
+                                    className="rounded-xl px-4 py-3 text-base font-semibold text-[#0F1E3C] hover:bg-[#EEF2FF] transition-colors"
+                                >
+                                    Home Visit
+                                </Link>
+                            )}
                         </div>
                     </div>
 
@@ -189,7 +208,7 @@ export function Header() {
                         >
                             Chat With AI Receptionist
                         </button>
-                        <Link href={`/booking?demo=${demo.id}`} onClick={() => setOpen(false)} className="block">
+                        <Link href={bookingHref} onClick={() => setOpen(false)} className="block">
                             <Button className="w-full h-12 rounded-full font-semibold text-base bg-[#2D5BE3] hover:bg-[#1E40AF] text-white">
                                 Book Appointment
                             </Button>

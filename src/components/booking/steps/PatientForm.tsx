@@ -146,12 +146,12 @@ export default function PatientForm() {
                 </div>
             </div>
 
-            <div className="flex justify-between pt-4 border-t border-[#E2E8F0]">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
                 <button
                     type="button"
                     onClick={prevStep}
                     disabled={isSubmitting}
-                    className="px-6 py-3 rounded-full font-semibold text-sm border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#0F1E3C] disabled:opacity-50 cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-3 rounded-full font-semibold text-sm border border-[#CBD5E1] bg-white text-[#475569] hover:text-[#0F1E3C] disabled:opacity-50 cursor-pointer"
                 >
                     ← Back
                 </button>
@@ -159,7 +159,7 @@ export default function PatientForm() {
                     type="button"
                     onClick={handleSubmit}
                     disabled={!isFormValid || isSubmitting}
-                    className={`px-8 py-3 rounded-full font-bold text-sm transition-all flex items-center gap-2 ${
+                    className={`w-full sm:w-auto px-8 py-3 rounded-full font-bold text-sm transition-all flex items-center justify-center gap-2 ${
                         isFormValid && !isSubmitting
                             ? 'bg-[#2D5BE3] hover:bg-[#1E40AF] text-white shadow-md cursor-pointer'
                             : 'bg-[#E2E8F0] text-[#64748B] cursor-not-allowed'

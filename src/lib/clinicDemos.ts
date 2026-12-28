@@ -1,4 +1,4 @@
-export type ClinicDemoId = 'physio' | 'dental' | 'vet';
+export type ClinicDemoId = 'physio' | 'dental' | 'vet' | 'wable';
 
 export interface DemoService {
     id: string;
@@ -41,6 +41,9 @@ export interface ClinicDemoConfig {
     trustLine: string;
     primaryColor: string;
     accentTeal: string;
+    hideDemoSwitcher?: boolean;
+    isCustomBrand?: boolean;
+    logoSrc?: string;
     stats: { num: string; label: string }[];
     servicesSectionEyebrow: string;
     servicesSectionTitle: string;
@@ -49,10 +52,19 @@ export interface ClinicDemoConfig {
         eyebrow: string;
         name: string;
         initials: string;
+        photo?: string;
         title: string;
         credentials: string;
         bio: string;
         highlights: string[];
+    };
+    secondaryDoctor?: {
+        name: string;
+        initials: string;
+        photo?: string;
+        title: string;
+        credentials: string;
+        bio: string;
     };
     clinicInfo: {
         address: string;
@@ -612,6 +624,188 @@ export const CLINIC_DEMOS: Record<ClinicDemoId, ClinicDemoConfig> = {
             urgentNote: 'For poisoning, trouble breathing, seizures, or severe bleeding, please head to the nearest 24-hour emergency vet hospital immediately.',
             integrationPitch: 'Connects with Google Calendar, WhatsApp/SMS reminders, pet-record tools (ezyVet/Cornerstone links), and review automation.',
             quickReplies: ['Book an appointment', 'Services & duration', 'Home vet visits', 'Hours & vaccines', 'Automation & reminders'],
+        },
+    },
+
+    wable: {
+        id: 'wable',
+        label: 'Dental',
+        wordmark: { first: "Dr. Wable's", second: ' Dental', dot: '.' },
+        fullName: "Dr. Wable's Maxillofacial & Pediatric Dental Clinic",
+        tagline: "Baramati's First MDS Speciality Clinic for Jaw Surgery & Kids Dentistry",
+        badgeText: 'Baramati · First MDS Speciality Clinic · ★ 4.9 (92 Reviews)',
+        heroLine1: 'Fear-Free Kids &',
+        heroLine2: 'Jaw Care.',
+        heroSubtitle:
+            'Exclusive MDS Maxillofacial Surgery & Pediatric Dentistry at Kale Prestige Mall, Baramati — with instant 24/7 online booking & WhatsApp confirmation.',
+        trustLine: '★ 4.9 Google (92 Reviews) · Opp. Baramati Bus Stand · Since 2024',
+        primaryColor: '#0B2E5C',
+        accentTeal: '#0088CE',
+        hideDemoSwitcher: true,
+        isCustomBrand: true,
+        logoSrc: '/wable/clinic_logo_clean.png',
+        stats: [
+            { num: '4.9★', label: '92 Google Reviews' },
+            { num: '200+', label: 'Jaw & Trauma Surgeries' },
+            { num: '2', label: 'MDS Specialists' },
+            { num: '< 6', label: 'Clicks to Book Online' },
+        ],
+        servicesSectionEyebrow: 'Exclusive MDS Specialities',
+        servicesSectionTitle: 'Specialized Dental Care',
+        services: [
+            {
+                id: 'kids-painless',
+                step: 'Kids Dentistry',
+                title: 'Pediatric Care & Laughing Gas',
+                shortLabel: 'Kids Dentistry',
+                duration: '30–45 min',
+                feeHint: 'Bravery Certificate',
+                content:
+                    'Child-psychology-based, gentle milk-tooth care with Nitrous Oxide sedation (Laughing Gas), space maintainers, and our signature Bravery Certificate — zero tears, stress-free for parents.',
+                image: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85',
+                imageAlt: 'Bright, child-friendly modern dental operatory room',
+                bookingServiceType: 'PHYSIOTHERAPY',
+            },
+            {
+                id: 'wisdom-tooth',
+                step: 'Wisdom Tooth',
+                title: 'Painless Impacted Wisdom Tooth Removal',
+                shortLabel: 'Wisdom Tooth',
+                duration: '45 min',
+                feeHint: 'MDS Surgeon',
+                content:
+                    'Minimally invasive surgical removal of impacted third molars with digital X-ray diagnostics and gentle local anesthesia — fast recovery by Dr. Darshan Wable.',
+                image: 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=85',
+                imageAlt: 'Oral surgeon consulting with dental patient',
+                bookingServiceType: 'CANCER_REHAB',
+            },
+            {
+                id: 'jaw-trauma',
+                step: 'Jaw & Trauma',
+                title: 'Maxillofacial Trauma & Jaw Fracture Surgery',
+                shortLabel: 'Jaw / Trauma',
+                duration: '60 min',
+                feeHint: '200+ Surgeries',
+                content:
+                    'Specialized care for face and jaw fractures, oral cysts, tumors, and TMJ jaw-joint pain backed by observerships at TATA Cancer Hospital Mumbai & GSR Hyderabad.',
+                image: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85',
+                imageAlt: 'Specialist oral and maxillofacial clinical care',
+                bookingServiceType: 'CANCER_REHAB',
+            },
+            {
+                id: 'implants',
+                step: 'Implants',
+                title: 'Dental Implants & Bone Grafts',
+                shortLabel: 'Dental Implants',
+                duration: '60 min',
+                feeHint: 'Digital Planning',
+                content:
+                    'Precision single-tooth and full-arch titanium dental implants, bone grafts, and natural ceramic crowns planned digitally for lifelong strength and comfort.',
+                image: 'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=1200&q=85',
+                imageAlt: 'Modern dental clinic suite for implant restoration',
+                bookingServiceType: 'PHYSIOTHERAPY',
+            },
+            {
+                id: 'emergency-tmj',
+                step: 'Emergency / TMJ',
+                title: 'Same-Day Toothache & Jaw Pain Triage',
+                shortLabel: 'Urgent / TMJ',
+                duration: '30 min',
+                feeHint: 'Priority Slot',
+                content:
+                    'Severe toothache, swelling, pediatric injury, or acute jaw pain routed straight into priority same-day appointments at Kale Prestige Mall.',
+                image: 'https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=1200&q=85',
+                imageAlt: 'Priority dental care team ready for urgent visit',
+                homeOnly: true,
+                supportsHome: true,
+                bookingServiceType: 'HOME_VISIT',
+            },
+        ],
+        doctor: {
+            eyebrow: 'Meet Your MDS Specialists',
+            name: 'Dr. Darshan S. Wable',
+            initials: 'DW',
+            photo: '/wable/dr_darshan_clinic.jpg',
+            title: 'Oral & Maxillofacial Surgeon • Reg. A-42038',
+            credentials: 'BDS, MDS · Observership: TATA Cancer Hospital Mumbai & GSR Hyderabad',
+            bio: 'Over 200+ maxillofacial trauma, face and jaw fracture surgeries, cysts/tumors, TMJ pain management, painless impacted wisdom tooth removals, and precision dental implants.',
+            highlights: [
+                'First exclusive MDS Maxillofacial & Pediatric clinic in Baramati (Since 2024)',
+                'Digital X-ray, RVG diagnostics & UV sterilization in 2 modern OPDs',
+                'Dedicated Kids Play Zone with Nitrous Oxide sedation (Laughing Gas)',
+            ],
+        },
+        secondaryDoctor: {
+            name: 'Dr. Pallavi D. Wable',
+            initials: 'PW',
+            photo: '/wable/dr_pallavi_portrait.jpg',
+            title: 'Pediatric & Preventive Dentist • Reg. A-42039',
+            credentials: 'BDS, MDS (Pediatrics & Preventive Dentistry)',
+            bio: 'Child-psychology-based, painless dental care for toddlers and children — Laughing Gas sedation, milk teeth care, habit counseling & our kids-favorite Bravery Certificate.',
+        },
+        clinicInfo: {
+            address: 'Shop 107, 1st Floor, Kale Prestige Mall, Opp. Baramati Bus Stand, Samarth Nagar',
+            city: 'Baramati – 413102, Maharashtra',
+            hoursMorning: '10:00 AM – 2:30 PM',
+            hoursEvening: '4:00 PM – 8:00 PM',
+            daysOpen: 'Open All Days (Mon – Sun)',
+            feeRange: 'Transparent specialist consultation & treatment plans at the clinic',
+            insuranceNote: 'Clear treatment breakdowns & receipts provided for every family visit.',
+            ehrIntegrations: ['WhatsApp Confirm', 'Google Maps 4.9★', '24-Hr Reminders', 'Instagram Leads', 'Google Calendar'],
+            phoneDisplay: '9960987461',
+            phoneHref: '+919960987461',
+            whatsappNumber: '919960987461',
+            email: 'darshanwable19196@gmail.com',
+        },
+        processSteps: [
+            { num: '01', title: 'Book in Under 6 Clicks', desc: 'Choose Kids Care, Wisdom Tooth, Trauma, or Implants — pick your slot 24×7 with zero phone waiting.' },
+            { num: '02', title: 'Gentle MDS Evaluation', desc: 'Digital X-ray/RVG assessment and clear explanation by Dr. Darshan or Dr. Pallavi Wable.' },
+            { num: '03', title: 'WhatsApp Confirm & Care', desc: 'Instant appointment confirmation, friendly reminders, and smooth follow-up right on WhatsApp.' },
+        ],
+        testimonialsHeading: {
+            lead: 'Rated 4.9★ by',
+            accent: 'Baramati Families',
+            sub: '92 Google Reviews — sample highlights reflecting verified clinic specialties.',
+        },
+        testimonials: [
+            { text: 'Dr. Pallavi made our 5-year-old laugh through her dental visit! The play zone and Bravery Certificate changed everything.', name: 'Baramati Parent', initials: 'BP', role: 'Kids Dentistry', accent: '#0088CE' },
+            { text: 'My impacted wisdom tooth surgery with Dr. Darshan was completely painless and explained step by step. Recovery was super fast.', name: 'Local Patient', initials: 'LP', role: 'Wisdom Tooth Removal', accent: '#0B2E5C' },
+            { text: 'Spotless modern clinic right opposite Baramati Bus Stand — easy to find with digital X-ray right inside the OPD.', name: 'Family Visitor', initials: 'FV', role: 'Kale Prestige Mall', accent: '#F59E0B' },
+            { text: 'Grateful to have TATA-hospital-trained maxillofacial expertise right here in Baramati without travelling to Pune.', name: 'Patient Family', initials: 'PF', role: 'Jaw & Trauma Care', accent: '#0088CE' },
+            { text: 'Laughing gas made my son calm within minutes. Easily the best pediatric dental clinic in Baramati.', name: 'Happy Mother', initials: 'HM', role: 'Pediatric Care', accent: '#0B2E5C' },
+            { text: 'Booking online in under a minute saved us calling back and forth — got our preferred evening slot instantly.', name: 'Baramati Resident', initials: 'BR', role: 'Online Booking', accent: '#F59E0B' },
+        ],
+        homeVisit: {
+            eyebrow: 'Why Families Choose Dr. Wable’s',
+            titleLine1: 'Missed After-Hours Call?',
+            titleAccent: 'Patients Book 24×7.',
+            description:
+                'Parents search late at night for kids’ toothaches or sudden wisdom tooth pain. This mobile-first booking flow captures every inquiry from Google & Instagram straight into a confirmed chair slot.',
+            ctaLabel: 'Book Priority Slot',
+            points: [
+                'Dedicated Kids Play Zone + Laughing Gas fear-free visits',
+                '200+ maxillofacial trauma & jaw fracture surgical experience',
+                'Instant WhatsApp confirmation & 24-hour visit reminders',
+                'One-tap directions to Kale Prestige Mall, Opp. Bus Stand',
+                'Showcases 4.9★ Google reputation & both MDS registrations',
+            ],
+        },
+        faqs: [
+            { q: 'Where is Dr. Wable’s Dental Clinic located?', a: 'Shop no. 107, 1st Floor, Kale Prestige Mall, directly opposite Baramati Bus Stand, Samarth Nagar, Baramati – 413102.' },
+            { q: 'What are the clinic timings?', a: 'Open all 7 days (Mon – Sun): Morning 10:00 AM – 2:30 PM, Evening 4:00 PM – 8:00 PM. Call 9960987461 for urgent pain.' },
+            { q: 'How do you handle children scared of the dentist?', a: 'Dr. Pallavi D. Wable (MDS Pediatric Dentistry) uses gentle child-psychology communication, a playful waiting zone, Nitrous Oxide sedation (Laughing Gas), and Bravery Certificates.' },
+            { q: 'Do you treat wisdom tooth pain, jaw fractures, and implants?', a: 'Yes — Dr. Darshan S. Wable (MDS Oral & Maxillofacial Surgery) has 200+ surgical trauma/fracture cases and specializes in painless wisdom tooth surgery, cysts/tumors, TMJ pain, and dental implants.' },
+            { q: 'Is online booking live right now?', a: 'This is a custom interactive preview built for Dr. Wable’s Dental Clinic showing the complete 6-click booking & WhatsApp confirmation flow — ready to go live in ~10–12 days.' },
+        ],
+        ctaTitle: 'Book Your Visit in 6 Clicks',
+        ctaSubtitle: 'Preview the live booking flow built for Dr. Wable’s Maxillofacial & Pediatric Dental Clinic, Baramati.',
+        ctaButton: 'Book Appointment',
+        chatbot: {
+            botName: "Dr. Wable's AI Assistant",
+            greeting: "Namaskar! I'm the 24/7 preview assistant for Dr. Wable's Dental Clinic, Baramati. Ask about kids Laughing Gas, wisdom tooth surgery, timings, location — or try booking a slot!",
+            urgentNote: 'For urgent toothache, swelling, or jaw/dental injury, call 9960987461 directly or visit Kale Prestige Mall during OPD hours (10–2:30 & 4–8 PM).',
+            integrationPitch: 'Ready to connect directly to WhatsApp (9960987461), Google Calendar, Meta Ads & instant reminder automation.',
+            quickReplies: ['Book an appointment', 'Kids Laughing Gas', 'Wisdom tooth & implants', 'Clinic timings & address'],
         },
     },
 };

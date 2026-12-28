@@ -1,12 +1,47 @@
 import { Suspense } from "react";
 import BookingWizard from "@/components/booking/BookingWizard";
-import Link from "next/link";
-import { Metadata } from "next";
+import BookingFooterNav from "@/components/booking/BookingFooterNav";
+import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-    title: "Book Appointment",
-    description: "Interactive clinic booking demo — choose your service, date, time, and see the simulated confirmation automation flow.",
-};
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: Promise<{ demo?: string }>;
+}): Promise<Metadata> {
+    const sp = await searchParams;
+    if (sp?.demo?.toLowerCase() === "wable") {
+        return {
+            title: {
+                absolute: "Book Appointment | Dr. Wable's Dental Clinic, Baramati",
+            },
+            description:
+                "Book online in under 6 clicks at Dr. Wable's Maxillofacial & Pediatric Dental Clinic, Kale Prestige Mall, Baramati — ★ 4.9 Google (92 Reviews).",
+            openGraph: {
+                title: "Book Appointment — Dr. Wable's Dental Clinic, Baramati",
+                description:
+                    "Kids Dentistry, Laughing Gas, Wisdom Tooth Removal, Jaw Surgery & Dental Implants. Book your slot in under 6 clicks!",
+                siteName: "Dr. Wable's Dental Clinic",
+                url: "https://aligncare-theta.vercel.app/booking?demo=wable",
+            },
+        };
+    }
+    if (sp?.demo?.toLowerCase() === "dental") {
+        return {
+            title: "Book Dental Appointment",
+            description: "Interactive dental clinic booking flow — choose treatment, date, time, and preview instant WhatsApp confirmation.",
+            openGraph: {
+                title: "Book Dental Appointment — BrightSmile Dental Demo",
+                description: "Choose treatment, pick a live time slot, and preview automated confirmation.",
+                siteName: "BrightSmile Dental Demo",
+                url: "https://aligncare-theta.vercel.app/booking?demo=dental",
+            },
+        };
+    }
+    return {
+        title: "Book Appointment",
+        description: "Interactive clinic booking demo — choose your service, date, time, and see the simulated confirmation automation flow.",
+    };
+}
 
 export default function BookingPage() {
     return (
@@ -20,12 +55,12 @@ export default function BookingPage() {
                     <div className="inline-flex items-center gap-2 mb-4 px-4 py-1.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF]">
                         <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
                         <span className="text-[#1E40AF] font-semibold text-xs tracking-wide uppercase">
-                            Priority Scheduling · Live Demo
+                            Priority Scheduling · Live Preview
                         </span>
                     </div>
                     <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-[#0F1E3C] mb-3 tracking-tight">
                         Book Your{" "}
-                        <span className="text-[#2D5BE3] font-serif-accent">Session</span>
+                        <span className="text-[#2D5BE3] font-serif-accent">Appointment</span>
                     </h1>
                     <p className="text-[#475569] max-w-2xl mx-auto text-sm sm:text-base">
                         Choose a treatment, pick a date and time, and preview the instant confirmation &amp; automated reminder flow.
@@ -36,12 +71,7 @@ export default function BookingPage() {
                     <BookingWizard />
                 </Suspense>
 
-                <div className="mt-14 pt-6 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
-                    <p>Need help choosing a slot? Open the <strong>AI Receptionist</strong> button in the corner.</p>
-                    <Link href="/" className="font-semibold text-[#2D5BE3] hover:underline">
-                        ← Back to Clinic Overview
-                    </Link>
-                </div>
+                <BookingFooterNav />
             </div>
         </div>
     );
