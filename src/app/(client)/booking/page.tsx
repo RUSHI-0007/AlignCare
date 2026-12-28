@@ -22,6 +22,21 @@ export async function generateMetadata({
                     "Kids Dentistry, Laughing Gas, Wisdom Tooth Removal, Jaw Surgery & Dental Implants. Book your slot in under 6 clicks!",
                 siteName: "Dr. Wable's Dental Clinic",
                 url: "https://aligncare-theta.vercel.app/booking?demo=wable",
+                images: [
+                    {
+                        url: "https://aligncare-theta.vercel.app/wable/dr_darshan_clinic.jpg",
+                        width: 1200,
+                        height: 1200,
+                        alt: "Dr. Wable's Maxillofacial & Pediatric Dental Clinic, Baramati",
+                    },
+                ],
+            },
+            twitter: {
+                card: "summary_large_image",
+                title: "Book Appointment — Dr. Wable's Dental Clinic, Baramati",
+                description:
+                    "Book online in under 6 clicks at Kale Prestige Mall, Baramati — ★ 4.9 Google (92 Reviews).",
+                images: ["https://aligncare-theta.vercel.app/wable/dr_darshan_clinic.jpg"],
             },
         };
     }

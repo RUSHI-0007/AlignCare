@@ -105,15 +105,40 @@ export function FeatureSteps({
                                             setProgress(0)
                                         }
                                     }}
-                                    className="rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer"
+                                    className="rounded-2xl p-3.5 sm:p-5 border transition-all duration-200 cursor-pointer overflow-hidden"
                                     style={{
-                                        backgroundColor: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.55)',
+                                        backgroundColor: isActive ? '#FFFFFF' : 'rgba(255,255,255,0.88)',
                                         borderColor: isActive ? '#2D5BE3' : '#CBD5E1',
-                                        boxShadow: isActive ? '0 10px 28px rgba(45,91,227,0.12)' : 'none',
-                                        opacity: isActive ? 1 : 0.85,
+                                        boxShadow: isActive ? '0 10px 28px rgba(45,91,227,0.12)' : '0 2px 10px rgba(15,30,60,0.04)',
                                     }}
                                 >
-                                    <div className="flex items-start gap-4">
+                                    {/* Inline photo on mobile so every card shows its image while scrolling */}
+                                    <div className="md:hidden relative w-full h-44 rounded-xl overflow-hidden mb-3.5 bg-[#E2E8F0]">
+                                        <Image
+                                            src={feature.image}
+                                            alt={feature.imageAlt || feature.title || feature.step}
+                                            className="w-full h-full object-cover object-center"
+                                            fill
+                                            sizes="(max-width: 768px) 100vw, 50vw"
+                                            priority={index === 0}
+                                        />
+                                        <div
+                                            className="absolute inset-0"
+                                            style={{ background: 'linear-gradient(to top, rgba(15,30,60,0.68) 0%, transparent 55%)' }}
+                                        />
+                                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-white">
+                                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5EEAD4]">
+                                                {feature.feeHint || feature.step}
+                                            </span>
+                                            {feature.duration && (
+                                                <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-[#0F1E3C]">
+                                                    {feature.duration}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-start gap-3.5">
                                         <div
                                             className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center border-2 font-bold text-xs"
                                             style={{
@@ -140,23 +165,26 @@ export function FeatureSteps({
                                                 {feature.content}
                                             </p>
 
-                                            {isActive && (
-                                                <div className="mt-3 space-y-3">
-                                                    <Link
-                                                        href={bookHref}
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2D5BE3] hover:text-[#1E40AF]"
-                                                    >
-                                                        Book this service <ArrowRight size={14} />
-                                                    </Link>
-                                                    <div className="h-1 rounded-full overflow-hidden bg-[#DCE5FC]">
+                                            <div className="mt-3 space-y-2.5">
+                                                <Link
+                                                    href={bookHref}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    className={cn(
+                                                        "inline-flex items-center gap-1.5 text-xs font-bold text-[#2D5BE3] hover:text-[#1E40AF]",
+                                                        !isActive && "md:hidden"
+                                                    )}
+                                                >
+                                                    Book this service <ArrowRight size={14} />
+                                                </Link>
+                                                {isActive && (
+                                                    <div className="hidden md:block h-1 rounded-full overflow-hidden bg-[#DCE5FC]">
                                                         <div
                                                             className="h-full rounded-full bg-[#2D5BE3] transition-all duration-100"
                                                             style={{ width: `${Math.min(progress, 100)}%` }}
                                                         />
                                                     </div>
-                                                </div>
-                                            )}
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -164,10 +192,10 @@ export function FeatureSteps({
                         })}
                     </div>
 
-                    {/* Right — animated image */}
+                    {/* Right — sticky preview image on desktop only */}
                     <div
                         className={cn(
-                            "order-1 md:order-2 md:sticky md:top-24 relative w-full overflow-hidden rounded-3xl bg-[#E2E8F0]",
+                            "hidden md:block order-1 md:order-2 md:sticky md:top-24 relative w-full overflow-hidden rounded-3xl bg-[#E2E8F0]",
                             imageHeight
                         )}
                         style={{ boxShadow: '0 16px 48px rgba(15,30,60,0.16)' }}

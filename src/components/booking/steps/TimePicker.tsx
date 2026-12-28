@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { format, startOfMonth, endOfMonth, getDay, getDaysInMonth, addMonths, subMonths, isBefore, startOfDay } from 'date-fns';
 import { useBookingStore } from '@/store/useBookingStore';
+import { useActiveDemo } from '@/store/useDemoStore';
 import { getAvailableSlots } from '@/core/actions/booking.actions';
 import { Calendar as CalendarIcon, Clock, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ function format12Hour(timeStr: string): string {
 
 export default function TimePicker() {
     const { selectedDate, setSelectedDate, selectedTime, setSelectedTime, nextStep, prevStep } = useBookingStore();
+    const demo = useActiveDemo();
     const today = useMemo(() => startOfDay(new Date()), []);
 
     const [pickerDate, setPickerDate] = useState<Date>(() => {
@@ -58,7 +60,10 @@ export default function TimePicker() {
 
         getAvailableSlots(formatted).then((res) => {
             if (!active) return;
-            if (res.success) {
+            if (demo.id === 'wable') {
+                setSlots(['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30']);
+                setDemoMode(true);
+            } else if (res.success) {
                 setSlots(res.slots);
                 setDemoMode(Boolean(res.demoMode));
             } else {
@@ -71,10 +76,11 @@ export default function TimePicker() {
             active = false;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pickerDate]);
+    }, [pickerDate, demo.id]);
 
-    const morningSlots = slots.filter((s) => parseInt(s.split(':')[0], 10) < 13);
-    const eveningSlots = slots.filter((s) => parseInt(s.split(':')[0], 10) >= 13);
+    const morningCutoff = demo.id === 'wable' ? 15 : 13;
+    const morningSlots = slots.filter((s) => parseInt(s.split(':')[0], 10) < morningCutoff);
+    const eveningSlots = slots.filter((s) => parseInt(s.split(':')[0], 10) >= morningCutoff);
     const isValid = Boolean(selectedDate && selectedTime);
     const canGoPrevMonth = !isBefore(endOfMonth(subMonths(viewMonth, 1)), today);
 
