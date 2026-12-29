@@ -459,25 +459,64 @@ export const WABLE_FIRST_VISIT = [
     },
 ];
 
-export const WABLE_REVIEWS = [
+export interface WableReview {
+    quote: string;
+    name: string;
+    category: string;
+    date: string;
+    translation?: string;
+}
+
+// Verbatim live 5-star reviews fetched directly from Dr. Wable's Google Maps listing
+// Overall: ★ 4.9 · 92 reviews (86 five-star, 5 four-star, 0 three-star, 0 two-star, 1 one-star)
+export const WABLE_REVIEWS: WableReview[] = [
     {
-        quote: 'Our child walked out smiling with her Bravery Certificate — genuinely the warmest, most patient pediatric dentist in Baramati.',
-        name: 'Baramati Parent',
-        category: 'Kids Dentistry',
+        quote: 'First time visit, the experience was very good, the doctor is also very friendly. My daughter is 4 years old and the dr handled her very well, she did not cry at all, the staff is also very nice and corporative ❤️',
+        name: 'Aaliya Momin',
+        category: 'Pediatric Visit',
+        date: '10 months ago',
     },
     {
-        quote: 'Impacted wisdom tooth surgery was completely painless and calmly explained at every step. Smooth, fast recovery.',
-        name: 'Local Patient',
+        quote: 'Good dental care, cooperative staff, just had a surgical extraction of third molar. Had a painless and good experience.',
+        name: 'SAKSHI SHAH',
         category: 'Wisdom Tooth',
+        date: '2 years ago',
     },
     {
-        quote: 'Spotless modern clinic right opposite Baramati Bus Stand. Having TATA-trained maxillofacial care here saves travelling to Pune.',
-        name: 'Family Visitor',
-        category: 'Jaw & Trauma',
+        quote: 'Dr. Darshan Wable has been exceptional when it came to solving my problems and the treatment he gave me for my problems. One of the best surgeons of baramati, will definitely recommend him.',
+        name: 'Saurabh Bankar',
+        category: 'Jaw & Surgery',
+        date: '2 years ago',
     },
     {
-        quote: 'Booking online was effortless and there was zero waiting room rush. Both doctors treat families with real kindness.',
-        name: 'Samarth Nagar Resident',
-        category: 'Consultation',
+        quote: "Dr. Wable's clinic is excellent! The modern equipment, especially the camera that lets you see your teeth, is very impressive. The treatment was professional, and the staff was friendly. Highly recommend!",
+        name: 'Basil Tindemans',
+        category: 'Clinic & Tech',
+        date: 'a year ago',
+    },
+    {
+        quote: 'I recently visited Dr Wable’s Maxillofacial And Pediatric Dentist’s for my son’s root canal treatment, and I am extremely satisfied with the entire experience. Dr. Pallavi and the staff were very professional, gentle, and patient, especially considering it was my son’s first major dental procedure. The dentist explained the procedure clearly, and my son felt comfortable and at ease throughout. Highly recommend for anyone seeking a skilled and caring dentist.',
+        name: 'gouri mane',
+        category: 'Kids Root Canal',
+        date: '2 years ago',
+    },
+    {
+        quote: "I recently took my child here, and I couldn't be happier with our experience! From the moment we walked in, the atmosphere was welcoming and kid-friendly. The waiting area is filled with fun toys and colourful decor, which really helped to ease my child. The Dr was incredibly friendly and patient, making sure to explain everything in a way that my little one could understand. she took the time to talk to my child about dental health in a fun and engaging way, which made the visit enjoyable rather than scary. Also there were videos playing on the monitor which kept child busy during treatment.",
+        name: 'Akshay Fule',
+        category: 'Kids Experience',
+        date: '2 years ago',
+    },
+    {
+        quote: 'Recommend for dental issues in Baramati and surrounding area as near to Baramati bus stand. Great hygiene and specialist doctor in dental surgical like third molar and fracture of jaw and kids dental treatment .',
+        name: 'prasad chandgude',
+        category: 'Hygiene & Location',
+        date: '2 years ago',
+    },
+    {
+        quote: 'डॉ. वाबळे आणि त्यांच्या टीमने अतिशय व्यावसायिक, काळजीपूर्वक आणि कार्यक्षमतेने उपचार केले. क्लिनिक स्वच्छ आणि स्वागतार्ह आहे. मी त्यांचा क्लिनिक 100% शिफारस करतो.',
+        translation: 'Dr. Wable and his team treated me very professionally, carefully and efficiently. The clinic is clean and welcoming. I recommend their clinic 100%.',
+        name: 'nitish paygude',
+        category: 'Marathi Review',
+        date: '2 years ago',
     },
 ];

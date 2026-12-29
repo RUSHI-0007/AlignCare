@@ -37,6 +37,7 @@ import {
 export default function WableFlagshipPage() {
     const [heroIdx, setHeroIdx] = useState(0);
     const [techIdx, setTechIdx] = useState(0);
+    const [expandedReviews, setExpandedReviews] = useState<Record<string, boolean>>({});
     const touchStartX = React.useRef<number | null>(null);
 
     useEffect(() => {
@@ -237,7 +238,7 @@ export default function WableFlagshipPage() {
             {/* ==============================================================
                 2. PALAMÓS 7-DAY HORIZONTAL OPENING HOURS CARD
             ============================================================== */}
-            <section className="relative z-20 max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14 pt-8 sm:pt-12">
+            <section className="relative z-20 max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14 pt-8 sm:pt-12">
                 <OpeningHoursCard />
             </section>
 
@@ -245,7 +246,7 @@ export default function WableFlagshipPage() {
                 3. AVENTURA SPLIT-TEXT SCROLL + SCROLL-GROWING CLINIC PHOTO
             ============================================================== */}
             <section className="relative pt-20 sm:pt-28 pb-20 sm:pb-28 bg-[#F5F1E8]">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14 mb-10 sm:mb-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14 mb-10 sm:mb-14">
                     <motion.div {...WABLE_REVEAL} className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                         <div>
                             <p className="font-mono-clean text-[11px] uppercase tracking-[0.2em] text-[#8A5D3B] mb-3">
@@ -270,7 +271,7 @@ export default function WableFlagshipPage() {
                 />
 
                 {/* Aventura Scroll-Growing Real Clinic Photo */}
-                <div className="max-w-[1260px] mx-auto px-5 sm:px-8 lg:px-14 mt-8 sm:mt-12">
+                <div className="max-w-[1260px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14 mt-8 sm:mt-12">
                     <ScrollGrowFrame
                         src="/wable/real/opd1_desk.jpg"
                         alt="Dr. Wable's walnut and sage consultation OPD suite"
@@ -306,7 +307,7 @@ export default function WableFlagshipPage() {
                 id="treatments"
                 className="relative py-20 sm:py-28 bg-[#DCE2DE] border-t border-[#18201C]/[0.06]"
             >
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <motion.div
                         {...WABLE_REVEAL}
                         className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14"
@@ -349,7 +350,7 @@ export default function WableFlagshipPage() {
                 5. DEEP OBSIDIAN-SAGE 01/06 CLINIC & TECHNOLOGY SHOWCASE
             ============================================================== */}
             <section id="technology" className="relative bg-[#151E1A] text-[#F5F1E8] py-20 sm:py-28">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <motion.div
                         {...WABLE_REVEAL}
                         className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"
@@ -464,7 +465,7 @@ export default function WableFlagshipPage() {
                 6. DOCTORS SECTION (Crisp Dr. Pallavi HD portrait + Dr. Darshan!)
             ============================================================== */}
             <section id="doctors" className="relative py-20 sm:py-28 bg-[#F5F1E8]">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <motion.div
                         {...WABLE_REVEAL}
                         className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14"
@@ -535,7 +536,7 @@ export default function WableFlagshipPage() {
                 7. PARCHMENT "YOUR FIRST VISIT" (01 / 02 / 03)
             ============================================================== */}
             <section className="relative py-20 sm:py-24 bg-[#EFE9DC] border-y border-[#18201C]/[0.08]">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <motion.div {...WABLE_REVEAL} className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
                             <p className="font-mono-clean text-[11px] uppercase tracking-[0.22em] text-[#8A5D3B] mb-2">
@@ -571,17 +572,17 @@ export default function WableFlagshipPage() {
             </section>
 
             {/* ==============================================================
-                8. VERIFIED PATIENT REVIEWS
+                8. VERIFIED REAL GOOGLE MAPS REVIEWS (8 verbatim 5★ voices!)
             ============================================================== */}
             <section id="reviews" className="relative py-20 sm:py-24 bg-[#F5F1E8]">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <motion.div
                         {...WABLE_REVEAL}
                         className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12"
                     >
                         <div>
                             <p className="font-mono-clean text-[11px] uppercase tracking-[0.22em] text-[#8A5D3B] mb-2">
-                                Patient Stories · {WABLE_CLINIC.rating} ★ ({WABLE_CLINIC.reviewCount} Google Reviews)
+                                Verified Google Reviews · {WABLE_CLINIC.rating} ★ ({WABLE_CLINIC.reviewCount} Total · 86 Five-Star)
                             </p>
                             <h2 className="font-[family-name:var(--font-cormorant)] text-[clamp(2.2rem,4.5vw,3.8rem)] leading-[1.0] tracking-[-0.03em] text-[#18201C]">
                                 Trusted by <span className="italic text-[#68786F]">Baramati</span> families.
@@ -591,38 +592,70 @@ export default function WableFlagshipPage() {
                             href={WABLE_CLINIC.mapsHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-mono-clean text-[11px] uppercase tracking-[0.16em] text-[#24312B] hover:text-[#8A5D3B] underline underline-offset-4"
+                            className="inline-flex items-center gap-1.5 font-mono-clean text-[11px] uppercase tracking-[0.16em] text-[#24312B] hover:text-[#8A5D3B] underline underline-offset-4 shrink-0"
                         >
-                            Read on Google Maps <ArrowUpRight size={13} />
+                            Read all 92 on Google Maps <ArrowUpRight size={13} />
                         </a>
                     </motion.div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {WABLE_REVIEWS.map((rev, idx) => (
-                            <motion.blockquote
-                                key={rev.category}
-                                initial={{ opacity: 0, y: 18 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 0.2 }}
-                                transition={{ duration: 0.55, delay: idx * 0.06, ease: WABLE_EASE }}
-                                className="rounded-[22px] bg-white border border-[#18201C]/[0.08] p-6 flex flex-col justify-between gap-5 shadow-[0_12px_32px_-26px_rgba(21,30,26,0.22)]"
-                            >
-                                <div>
-                                    <div className="flex gap-1 mb-3">
-                                        {Array.from({ length: 5 }).map((_, i) => (
-                                            <Star key={i} size={13} className="fill-[#C19A63] text-[#C19A63]" />
-                                        ))}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+                        {WABLE_REVIEWS.map((rev, idx) => {
+                            const isLong = rev.quote.length > 220;
+                            const isOpen = Boolean(expandedReviews[rev.name]);
+                            return (
+                                <motion.blockquote
+                                    key={rev.name}
+                                    initial={{ opacity: 0, y: 18 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.14 }}
+                                    transition={{ duration: 0.5, delay: (idx % 4) * 0.05, ease: WABLE_EASE }}
+                                    className="rounded-[22px] bg-white border border-[#18201C]/[0.08] p-6 flex flex-col justify-between gap-5 shadow-[0_12px_32px_-26px_rgba(21,30,26,0.22)]"
+                                >
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2 mb-3">
+                                            <div className="flex gap-1">
+                                                {Array.from({ length: 5 }).map((_, i) => (
+                                                    <Star key={i} size={13} className="fill-[#C19A63] text-[#C19A63]" />
+                                                ))}
+                                            </div>
+                                            <span className="font-mono-clean text-[9.5px] uppercase tracking-[0.12em] text-[#68786F]">
+                                                {rev.date}
+                                            </span>
+                                        </div>
+                                        <p
+                                            className={`text-[14px] leading-[1.58] text-[#24312B] ${
+                                                isLong && !isOpen ? 'line-clamp-5' : ''
+                                            }`}
+                                        >
+                                            &ldquo;{rev.quote}&rdquo;
+                                        </p>
+                                        {rev.translation && (
+                                            <p className="mt-2.5 text-[12px] italic leading-[1.5] text-[#55615B] border-l-2 border-[#C19A63]/55 pl-2.5">
+                                                {rev.translation}
+                                            </p>
+                                        )}
+                                        {isLong && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setExpandedReviews((prev) => ({
+                                                        ...prev,
+                                                        [rev.name]: !prev[rev.name],
+                                                    }))
+                                                }
+                                                className="mt-2 font-mono-clean text-[10px] uppercase tracking-[0.14em] text-[#8A5D3B] hover:text-[#24312B] underline underline-offset-4 cursor-pointer"
+                                            >
+                                                {isOpen ? 'Show less' : 'Read full review'}
+                                            </button>
+                                        )}
                                     </div>
-                                    <p className="text-[14.5px] leading-[1.58] text-[#24312B]">
-                                        &ldquo;{rev.quote}&rdquo;
-                                    </p>
-                                </div>
-                                <footer className="border-t border-[#18201C]/[0.08] pt-3 flex items-center justify-between text-[11px] font-mono-clean">
-                                    <span className="text-[#18201C] font-medium">{rev.name}</span>
-                                    <span className="text-[#68786F]">{rev.category}</span>
-                                </footer>
-                            </motion.blockquote>
-                        ))}
+                                    <footer className="border-t border-[#18201C]/[0.08] pt-3 flex items-center justify-between gap-2 text-[11px] font-mono-clean">
+                                        <span className="text-[#18201C] font-medium truncate">{rev.name}</span>
+                                        <span className="text-[#68786F] shrink-0">{rev.category}</span>
+                                    </footer>
+                                </motion.blockquote>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
@@ -631,7 +664,7 @@ export default function WableFlagshipPage() {
                 9. A NAME ON THE DOOR · SINCE 2024 (Crisp building_clean.jpg!)
             ============================================================== */}
             <section id="location" className="relative py-20 sm:py-28 bg-[#EFE9DC] border-t border-[#18201C]/[0.08]">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                         <div className="lg:col-span-6">
                             <ScrollGrowFrame

@@ -25,47 +25,20 @@ import {
  *  - Faint cool-grey raw crack & Y-fork twigs visible BELOW the glowing dot.
  *  - Metallic antique gold-leaf gradient filling the crack & twigs ABOVE the dot as you scroll.
  */
-const KINTSUGI_CRACK_PATH = [
-    'M30 0',
-    'L32 22',
-    'L31 50',
-    'L34 74',
-    'L31 86',
-    'L33 102',
-    'L28 134',
-    'L30 164',
-    'L27 188',
-    'L32 212',
-    'L29 224',
-    'L31 246',
-    'L30 282',
-    'L33 312',
-    'L29 334',
-    'L26 358',
-    'L28 392',
-    'L31 416',
-    'L27 432',
-    'L30 462',
-    'L32 496',
-    'L28 524',
-    'L25 546',
-    'L29 566',
-    'L33 590',
-    'L30 618',
-    'L27 642',
-    'L30 668',
-    'L33 686',
-    'L29 706',
-    'L31 736',
-    'L27 768',
-    'L30 798',
-    'L34 824',
-    'L29 856',
-    'L31 888',
-    'L28 924',
-    'L30 962',
-    'L30 1000',
-].join(' ');
+// Precomputed angular porcelain crack vertices (viewBox 0..60 × 0..1000)
+const KINTSUGI_POINTS: ReadonlyArray<[number, number]> = [
+    [30, 0], [32, 22], [31, 50], [34, 74], [31, 86], [33, 102],
+    [28, 134], [30, 164], [27, 188], [32, 212], [29, 224], [31, 246],
+    [30, 282], [33, 312], [29, 334], [26, 358], [28, 392], [31, 416],
+    [27, 432], [30, 462], [32, 496], [28, 524], [25, 546], [29, 566],
+    [33, 590], [30, 618], [27, 642], [30, 668], [33, 686], [29, 706],
+    [31, 736], [27, 768], [30, 798], [34, 824], [29, 856], [31, 888],
+    [28, 924], [30, 962], [30, 1000],
+];
+
+const KINTSUGI_CRACK_PATH = KINTSUGI_POINTS.map(
+    ([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`
+).join(' ');
 
 const KINTSUGI_TWIGS = [
     { at: 0.086, d: 'M31 86 L46 82 L53 80 M39 84 L42 93' },
@@ -75,56 +48,76 @@ const KINTSUGI_TWIGS = [
     { at: 0.798, d: 'M30 798 L45 802 L52 799 M39 800 L42 791' },
 ];
 
+// Fast O(log n) / linear piecewise lookup — zero getTotalLength/getPointAtLength during scroll!
+function sampleCrackX(yNorm: number): number {
+    const targetY = yNorm * 1000;
+    for (let i = 1; i < KINTSUGI_POINTS.length; i++) {
+        const [x1, y1] = KINTSUGI_POINTS[i - 1];
+        const [x2, y2] = KINTSUGI_POINTS[i];
+        if (targetY <= y2) {
+            const t = y2 === y1 ? 0 : (targetY - y1) / (y2 - y1);
+            return x1 + (x2 - x1) * t;
+        }
+    }
+    return 30;
+}
+
 export function GoldKintsugiSeam() {
     const trackRef = useRef<HTMLDivElement>(null);
-    const pathRef = useRef<SVGPathElement>(null);
+    const sizeRef = useRef({ width: 60, height: 1000 });
 
+    // 'end 100%' ensures the gold crack & glowing tip reach the VERY bottom of the footer!
     const { scrollYProgress } = useScroll({
         target: trackRef,
-        offset: ['start 52%', 'end 78%'],
+        offset: ['start 52%', 'end 100%'],
     });
     const smoothProgress = useSpring(scrollYProgress, {
-        stiffness: 110,
-        damping: 28,
-        restDelta: 0.001,
+        stiffness: 180,
+        damping: 32,
+        restDelta: 0.0005,
     });
 
-    const nodeX = useMotionValue(30);
+    const nodeX = useMotionValue(10);
     const nodeY = useMotionValue(0);
     const dotSvgY = useMotionValue(0);
 
-    const updateNode = (latest: number) => {
-        const el = pathRef.current;
-        const wrap = trackRef.current;
-        if (!el || !wrap) return;
-        const clamped = Math.max(0.002, Math.min(0.998, latest));
-        const len = el.getTotalLength();
-        const pt = el.getPointAtLength(len * clamped);
-        dotSvgY.set(pt.y);
-        nodeX.set((pt.x / 60) * wrap.clientWidth);
-        nodeY.set((pt.y / 1000) * wrap.clientHeight);
+    const updateFromProgress = (latest: number) => {
+        const clamped = Math.max(0, Math.min(1, latest));
+        const { width, height } = sizeRef.current;
+        const svgY = clamped * 1000;
+        const svgX = sampleCrackX(clamped);
+        dotSvgY.set(svgY);
+        nodeX.set((svgX / 60) * width);
+        // Keep the glowing dot comfortably inside the very bottom border at progress = 1
+        nodeY.set(Math.min(height - 10, clamped * height));
     };
 
     useEffect(() => {
-        updateNode(smoothProgress.get());
-        const onResize = () => updateNode(smoothProgress.get());
-        window.addEventListener('resize', onResize, { passive: true });
-        return () => window.removeEventListener('resize', onResize);
+        const wrap = trackRef.current;
+        if (!wrap) return;
+        const measure = () => {
+            sizeRef.current = { width: wrap.clientWidth, height: wrap.clientHeight };
+            updateFromProgress(smoothProgress.get());
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(wrap);
+        return () => ro.disconnect();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    useMotionValueEvent(smoothProgress, 'change', updateNode);
+    useMotionValueEvent(smoothProgress, 'change', updateFromProgress);
 
     return (
         <div
             ref={trackRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-[88svh] bottom-0 left-1 sm:left-3 lg:left-7 z-20 w-[60px] select-none hidden sm:block"
+            className="pointer-events-none absolute top-[88svh] bottom-0 left-0 sm:left-3 lg:left-7 z-20 w-[20px] sm:w-[60px] select-none contain-layout"
         >
             <svg
                 viewBox="0 0 60 1000"
                 preserveAspectRatio="none"
-                className="absolute inset-0 h-full w-full overflow-visible"
+                className="absolute inset-0 h-full w-full overflow-visible transform-gpu"
             >
                 <defs>
                     <linearGradient id="kintsugiLeaf" x1="0" y1="0" x2="0" y2="1">
@@ -134,9 +127,9 @@ export function GoldKintsugiSeam() {
                         <stop offset="52%" stopColor="#E6C88C" />
                         <stop offset="70%" stopColor="#A67C43" />
                         <stop offset="88%" stopColor="#F2DFB4" />
-                        <stop offset="100%" stopColor="#C19A63" />
+                        <stop offset="100%" stopColor="#E9CC8E" />
                     </linearGradient>
-                    {/* Exact SVG-space clip lock: guarantees gold terminates dead-center at dotSvgY! */}
+                    {/* Exact SVG-space clip lock: gold terminates dead-center at dotSvgY! */}
                     <clipPath id="kintsugiRevealClip">
                         <motion.rect x="-24" y="0" width="110" height={dotSvgY} />
                     </clipPath>
@@ -144,7 +137,6 @@ export function GoldKintsugiSeam() {
 
                 {/* Un-gilded delicate grey hairline crack ahead (below the dot) */}
                 <path
-                    ref={pathRef}
                     d={KINTSUGI_CRACK_PATH}
                     fill="none"
                     stroke="#6B726E"
@@ -192,14 +184,14 @@ export function GoldKintsugiSeam() {
                 </g>
             </svg>
 
-            {/* Warm translucent peach-gold node right at the crack repair tip */}
+            {/* Warm translucent peach-gold node right at the crack repair tip (GPU translate3d!) */}
             <motion.div
                 style={{ x: nodeX, y: nodeY }}
-                className="pointer-events-none absolute left-0 top-0 -ml-4 -mt-4 h-8 w-8 flex items-center justify-center"
+                className="pointer-events-none absolute left-0 top-0 -ml-3 -mt-3 sm:-ml-4 sm:-mt-4 h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center transform-gpu will-change-transform"
             >
-                <span className="absolute h-7 w-7 rounded-full bg-[#E5BA7A]/26" />
-                <span className="relative h-3 w-3 rounded-full bg-[#DFB473] flex items-center justify-center shadow-[0_0_10px_rgba(229,186,122,0.55)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FFF7E6]" />
+                <span className="absolute h-5 w-5 sm:h-7 sm:w-7 rounded-full bg-[#E5BA7A]/28" />
+                <span className="relative h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full bg-[#DFB473] flex items-center justify-center shadow-[0_0_10px_rgba(229,186,122,0.55)]">
+                    <span className="h-1 w-1 sm:h-1.5 sm:w-1.5 rounded-full bg-[#FFF7E6]" />
                 </span>
             </motion.div>
         </div>
@@ -396,19 +388,17 @@ export function NovaTreatmentCard({ service }: { service: WableService }) {
             {/* Bottom-to-top dark sage-pine rising curtain */}
             <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 bg-[#24312B] origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    hovered ? 'scale-y-100' : 'scale-y-0'
-                }`}
+                className={`pointer-events-none absolute inset-0 bg-[#24312B] origin-bottom transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${hovered ? 'scale-y-100' : 'scale-y-0'
+                    }`}
             />
 
             {/* Top row: vanishing thumbnail left | sliding Book an Appointment + ( + ) right */}
             <div className="relative z-10 flex items-start justify-between gap-3">
                 <div
-                    className={`w-[116px] h-[88px] sm:w-[132px] sm:h-[98px] rounded-[14px] overflow-hidden bg-[#E6ECE8] shrink-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                        hovered
-                            ? '-translate-y-8 opacity-0 scale-95'
-                            : 'translate-y-0 opacity-100 scale-100'
-                    }`}
+                    className={`w-[116px] h-[88px] sm:w-[132px] sm:h-[98px] rounded-[14px] overflow-hidden bg-[#E6ECE8] shrink-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${hovered
+                        ? '-translate-y-8 opacity-0 scale-95'
+                        : 'translate-y-0 opacity-100 scale-100'
+                        }`}
                 >
                     <img
                         src={service.image}
@@ -423,18 +413,16 @@ export function NovaTreatmentCard({ service }: { service: WableService }) {
                     <Link
                         href={`/wable/book?service=${service.slug}`}
                         onClick={(e) => e.stopPropagation()}
-                        className={`hidden sm:inline-flex whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] text-[#F5F1E8] hover:text-[#DFC18F] underline-offset-4 hover:underline transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                            hovered
-                                ? 'translate-x-0 opacity-100'
-                                : 'translate-x-10 opacity-0 pointer-events-none'
-                        }`}
+                        className={`hidden sm:inline-flex whitespace-nowrap text-[13px] font-medium tracking-[-0.01em] text-[#F5F1E8] hover:text-[#DFC18F] underline-offset-4 hover:underline transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${hovered
+                            ? 'translate-x-0 opacity-100'
+                            : 'translate-x-10 opacity-0 pointer-events-none'
+                            }`}
                     >
                         Book an Appointment
                     </Link>
                     <span
-                        className={`font-mono-clean text-sm tracking-wide transition-colors duration-300 shrink-0 ${
-                            hovered ? 'text-[#F5F1E8]' : 'text-[#18201C]'
-                        }`}
+                        className={`font-mono-clean text-sm tracking-wide transition-colors duration-300 shrink-0 ${hovered ? 'text-[#F5F1E8]' : 'text-[#18201C]'
+                            }`}
                     >
                         ( + )
                     </span>
@@ -444,16 +432,14 @@ export function NovaTreatmentCard({ service }: { service: WableService }) {
             {/* Bottom row: (01) + mixed sans & italic serif title + revealed summary */}
             <div className="relative z-10 mt-auto pt-8">
                 <p
-                    className={`font-mono-clean text-xs mb-2 transition-colors duration-300 ${
-                        hovered ? 'text-[#C19A63]' : 'text-[#68786F]'
-                    }`}
+                    className={`font-mono-clean text-xs mb-2 transition-colors duration-300 ${hovered ? 'text-[#C19A63]' : 'text-[#68786F]'
+                        }`}
                 >
                     ({service.num})
                 </p>
                 <h3
-                    className={`text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.08] tracking-[-0.03em] transition-colors duration-300 ${
-                        hovered ? 'text-[#FFFFFF]' : 'text-[#18201C]'
-                    }`}
+                    className={`text-[clamp(1.4rem,2.2vw,1.9rem)] leading-[1.08] tracking-[-0.03em] transition-colors duration-300 ${hovered ? 'text-[#FFFFFF]' : 'text-[#18201C]'
+                        }`}
                 >
                     <span className="font-[family-name:var(--font-dm-sans)] font-medium">
                         {service.titleLead}{' '}
@@ -465,9 +451,8 @@ export function NovaTreatmentCard({ service }: { service: WableService }) {
 
                 {/* Hover description slides cleanly upward */}
                 <div
-                    className={`grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                        hovered ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'
-                    }`}
+                    className={`grid transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${hovered ? 'grid-rows-[1fr] opacity-100 mt-3' : 'grid-rows-[0fr] opacity-0 mt-0'
+                        }`}
                 >
                     <div className="overflow-hidden">
                         <p className="text-[13px] leading-[1.52] text-[#E6ECE8]/90 line-clamp-2">
@@ -528,9 +513,8 @@ export function OpeningHoursCard({ className = '' }: { className?: string }) {
                                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#3A845C] opacity-40 animate-ping" />
                             )}
                             <span
-                                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
-                                    status.open ? 'bg-[#2C6E49]' : 'bg-[#8A5D3B]'
-                                }`}
+                                className={`relative inline-flex h-2.5 w-2.5 rounded-full ${status.open ? 'bg-[#2C6E49]' : 'bg-[#8A5D3B]'
+                                    }`}
                             />
                         </span>
                         <span className="font-semibold text-[#18201C]">{status.text}</span>
@@ -548,11 +532,10 @@ export function OpeningHoursCard({ className = '' }: { className?: string }) {
                             return (
                                 <div
                                     key={d.day}
-                                    className={`relative snap-start flex flex-col items-center justify-center text-center px-2 py-3 transition-colors ${
-                                        isToday
-                                            ? 'rounded-[16px] bg-[#F1E8DA] border border-[#C19A63]/65 shadow-[0_6px_18px_-12px_rgba(138,93,59,0.45)]'
-                                            : ''
-                                    }`}
+                                    className={`relative snap-start flex flex-col items-center justify-center text-center px-2 py-3 transition-colors ${isToday
+                                        ? 'rounded-[16px] bg-[#F1E8DA] border border-[#C19A63]/65 shadow-[0_6px_18px_-12px_rgba(138,93,59,0.45)]'
+                                        : ''
+                                        }`}
                                 >
                                     {!isToday && i !== 0 && status.dayIndex !== WABLE_HOURS[i - 1].dayIndex && (
                                         <span
@@ -561,9 +544,8 @@ export function OpeningHoursCard({ className = '' }: { className?: string }) {
                                         />
                                     )}
                                     <span
-                                        className={`text-[13px] font-semibold tracking-[-0.01em] mb-1.5 ${
-                                            isToday ? 'text-[#8A5D3B]' : 'text-[#18201C]'
-                                        }`}
+                                        className={`text-[13px] font-semibold tracking-[-0.01em] mb-1.5 ${isToday ? 'text-[#8A5D3B]' : 'text-[#18201C]'
+                                            }`}
                                     >
                                         {d.day}
                                     </span>

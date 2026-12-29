@@ -276,7 +276,7 @@ export function WableShell({
 
             {/* Monumental Obsidian-Sage Footer */}
             <footer className="relative bg-[#151E1A] text-[#F5F1E8] pt-16 sm:pt-24 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-12 overflow-hidden">
-                <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-14">
+                <div className="max-w-[1380px] mx-auto pl-7 pr-5 sm:px-8 lg:px-14">
                     {!hideFooterForm && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16 border-b border-white/10">
                             <div className="lg:col-span-5 flex flex-col justify-between gap-6">
@@ -446,7 +446,7 @@ export function WableShell({
                         </div>
                     </div>
 
-                    <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono-clean uppercase tracking-[0.14em] text-[#E6ECE8]/45">
+                    <div className="pt-7 md:pr-64 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono-clean uppercase tracking-[0.14em] text-[#E6ECE8]/50">
                         <span>© {new Date().getFullYear()} {WABLE_CLINIC.fullName}</span>
                         <span>Since {WABLE_CLINIC.since} · Baramati, Maharashtra</span>
                     </div>
